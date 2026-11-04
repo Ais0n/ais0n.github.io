@@ -17,6 +17,7 @@ import WS from "./assets/webseek.png";
 import CE from "./assets/cerebra.png";
 import SPE from "./assets/skillpe.png";
 import MASIF from "./assets/masif.png";
+import KLING from "./assets/kling-v4.png";
 import {
   GithubOutlined,
   TwitterOutlined,
@@ -35,6 +36,24 @@ const publications = ref({
   //   note: "test",
   // }],
   "2026": [
+    {
+      title: "Behind Video Generation: Observations and Insights on Multimodal Understanding from Kling",
+      links: [{
+        name: "Paper",
+        href: "https://arxiv.org/abs/2611.04916"
+      }, {
+        name: "HuggingFace",
+        href: "https://huggingface.co/papers/2611.04916"
+      }, {
+        name: "Project Page",
+        href: "https://klingai.com/app"
+      }],
+      imgsrc: KLING,
+      authors: ["Kling Team"],
+      author_note: " (Core Contributor)",
+      venue: "Tech Report",
+      venue_full: "Technical Report",
+    },
     {
       title: "MASIF: Implicit Failures for Process Observability in Multi-Agent Systems",
       links: [{
@@ -401,6 +420,7 @@ const badgeColor = {
   "PacificVis": '#76153c',
   "ACL": '#4c72b0',
   "arXiv": '#b31b1b',
+ "Tech Report": '#a87932',
 }
 </script>
 
@@ -481,6 +501,7 @@ const badgeColor = {
                     <span v-for="(author, i) in item.authors"
                       :class="{ 'authorHighlighted': author.startsWith('Yanwei Huang') }"> {{
                         i != 0 ? ', ' + author: author }} </span>
+                    <strong v-if="item.author_note">{{ item.author_note }}</strong>
                   </div>
                   <div style="font-style: italic;">
                     <span> {{ item.venue_full }} </span>
