@@ -45,7 +45,7 @@ const publications = ref({
         href: "https://openreview.net/forum?id=R2Mr0dlFxw"
       }],
       imgsrc: TTPE,
-      showFullImage: true,
+      stretchImage: true,
       authors: ["Shujie Li", "Binzong Geng", "Yuanhong Zheng", "Wentao Gu", "Yang Shi", "Jinfeng Xu", "Yanwei Huang", "Minghui Guo", "Mingxuan Zhu", "Guanghu Yuan", "Wenhao Yuan", "Tengfei Liu", "Yifan Dai", "Min Yang", "Yuanxing Zhang", "Edith Cheuk-Han Ngai"],
       venue: "ICLR",
       venue_full: "ICLR 2027",
@@ -57,7 +57,7 @@ const publications = ref({
         href: "https://arxiv.org/abs/2610.18142"
       }],
       imgsrc: FLOWCRED,
-      showFullImage: true,
+      stretchImage: true,
       authors: ["Mingxuan Zhu", "Yanwei Huang", "Shiyuan Liu", "Xinzhi Zhang", "Shujie Li", "Yuanxing Zhang", "Lu Chen"],
       venue: "ICLR",
       venue_full: "ICLR 2027",
@@ -521,7 +521,7 @@ const badgeColor = {
                   <a-badge-ribbon :text="item.venue"
                     :color="item.venue && badgeColor[item.venue] ? badgeColor[item.venue] : 'grey'"
                     style="padding: 0 15px;">
-                    <img class="articleImg" :class="{ 'articleImg--full': item.showFullImage }"
+                    <img class="articleImg" :class="{ 'articleImg--stretch': item.stretchImage }"
                       :src="item.imgsrc" :alt="item.title" />
                   </a-badge-ribbon>
                 </div>
@@ -679,10 +679,8 @@ const badgeColor = {
   background-color: #fafafa;
 }
 
-.articleImg--full {
-  aspect-ratio: auto;
-  padding-top: 34px; /* Keep the venue ribbon above the diagram. */
-  background-color: #fff;
+.articleImg--stretch {
+  object-fit: fill;
 }
 
 .articleDescription {
