@@ -35,6 +35,28 @@ const publications = ref({
   //   venue_full: "CHI Late-Breaking Work 2025 (Under Review)",
   //   note: "test",
   // }],
+  "2027": [
+    {
+      title: "TTPE: Test-Time Policy Evolution for Agentic Text-to-Video Refinement",
+      links: [{
+        name: "Paper",
+        href: "https://openreview.net/forum?id=R2Mr0dlFxw"
+      }],
+      authors: ["Shujie Li", "Binzong Geng", "Yuanhong Zheng", "Wentao Gu", "Yang Shi", "Jinfeng Xu", "Yanwei Huang", "Minghui Guo", "Mingxuan Zhu", "Guanghu Yuan", "Wenhao Yuan", "Tengfei Liu", "Yifan Dai", "Min Yang", "Yuanxing Zhang", "Edith Cheuk-Han Ngai"],
+      venue: "ICLR",
+      venue_full: "ICLR 2027",
+    },
+    {
+      title: "FlowCred: Hierarchical Credit Assignment and Functional Coordination for Joint Text-to-Video Post-Training",
+      links: [{
+        name: "Paper",
+        href: "https://arxiv.org/abs/2610.18142"
+      }],
+      authors: ["Mingxuan Zhu", "Yanwei Huang", "Shiyuan Liu", "Xinzhi Zhang", "Shujie Li", "Yuanxing Zhang", "Lu Chen"],
+      venue: "ICLR",
+      venue_full: "ICLR 2027",
+    },
+  ],
   "2026": [
     {
       title: "Behind Video Generation: Observations and Insights on Multimodal Understanding from Kling",
