@@ -513,7 +513,7 @@
         <div class="kpi-card">
           <div class="kpi-val">1.11–2.12&times;</div>
           <div class="kpi-lbl">End-to-End Speedup</div>
-          <div class="kpi-sub">Across 8-step MiniMax-H3 Turbo &amp; 4-step LynnReal-Omni</div>
+          <div class="kpi-sub">Across MiniMax-H3 Turbo &amp; LynnReal-Omni</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-val">3.2&times; IoU</div>
@@ -542,7 +542,7 @@
       <div class="container">
         <h2>Abstract</h2>
         <div class="abstract-box">
-          Executable 3D scene programs (e.g., Blender Python, Three.js) offer an exact, editable interface for directing object trajectories, 3D occlusions, camera motion, and multi-shot cuts in video generation. Existing code-to-video diffusion pipelines rely on an external <em>proxy-rendering bottleneck</em>: a 3D engine rasterizes a white-model proxy video, which a video VAE encodes into reference tokens. This approach is slow and introduces a domain gap between synthetic proxies and photorealistic video. We introduce <strong>PROFIT</strong>, a proxy-free code-to-video framework that eliminates external 3D rendering and reference VAE encoding at inference while keeping the video DiT frozen. Our method compiles executable 3D scene code into per-frame geometry, scene numerics, and a 3D floor grid, which a 3D encoder maps directly into the backbone's reference latent space. End-to-end fine-tuning on real videos further improves motion alignment, enabling pure-code conditioning to match or surpass rendered 3D proxies without updating the DiT. At inference, PROFIT accelerates conditioning by 42–240&times; over textureless 3D proxies, translating to 1.11–1.57&times; end-to-end speedup across 8-step and 4-step backbones (up to 1.96–2.12&times; when paired with early-step injection) while serving as a drop-in proxy-free frontend for early-step conditioning frameworks. Across MiniMax-H3 Turbo and LynnReal-Omni, PROFIT consistently outperforms native generation across compositional, 3D physics, trajectory, and multi-duration production video benchmarks, including up to 3.2&times; higher 3D bounding-box overlap on Physion and +17.2% DINO-Sim fidelity to 3D proxies, while matching or surpassing rendered 3D proxies in motion alignment and visual quality.
+          Executable 3D scene programs (e.g., Blender Python, Three.js) offer an exact, editable interface for directing object trajectories, 3D occlusions, camera motion, and multi-shot cuts in video generation. Existing code-to-video diffusion pipelines rely on an external <em>proxy-rendering bottleneck</em>: a 3D engine rasterizes a white-model proxy video, which a video VAE encodes into reference tokens. This approach is slow and introduces a domain gap between synthetic proxies and photorealistic video. We introduce <strong>PROFIT</strong>, a proxy-free code-to-video framework that eliminates external 3D rendering and reference VAE encoding at inference while keeping the video DiT frozen. Our method compiles executable 3D scene code into per-frame geometry, scene numerics, and a 3D floor grid, which a 3D encoder maps directly into the backbone's reference latent space. End-to-end fine-tuning on real videos further improves motion alignment, enabling pure-code conditioning to match or surpass rendered 3D proxies without updating the DiT. At inference, PROFIT accelerates conditioning by 42–240&times; over textureless 3D proxies, translating to 1.11–1.57&times; end-to-end speedup (up to 1.96–2.12&times; when paired with early-step injection) while serving as a drop-in proxy-free frontend for early-step conditioning frameworks. Across MiniMax-H3 Turbo and LynnReal-Omni, PROFIT consistently outperforms native generation across compositional, 3D physics, trajectory, and multi-duration production video benchmarks, including up to 3.2&times; higher 3D bounding-box overlap on Physion and +17.2% DINO-Sim fidelity to 3D proxies, while matching or surpassing rendered 3D proxies in motion alignment and visual quality.
         </div>
       </div>
     </section>
@@ -583,7 +583,7 @@
       <div class="container">
         <h2>Quantitative Evaluation</h2>
         <p>
-          We evaluate PROFIT on two Ref2V backbones (<strong>MiniMax-H3 Turbo</strong>, 8-step, and <strong>LynnReal-Omni</strong>, 4-step) across two scene complexity tiers: Easy Tier (public benchmarks using executable Blender Python <code>import bpy</code> scripts) and Hard Tier (asset-based production Blender and Three.js multi-shot videos across 5 s, 10 s, and 15 s). <em>Time (s)</em> reports mean per-clip end-to-end generation latency followed by 3D conditioning latency in parentheses on a single GPU.
+          We evaluate PROFIT on two Ref2V backbones (<strong>MiniMax-H3 Turbo</strong> and <strong>LynnReal-Omni</strong>) across two scene complexity tiers: Easy Tier (public benchmarks using executable Blender Python scripts) and Hard Tier (asset-based production Blender and Three.js multi-shot videos across 5 s, 10 s, and 15 s). <em>Time (s)</em> reports mean per-clip end-to-end generation latency followed by 3D conditioning latency in parentheses on a single GPU.
         </p>
 
         <div class="tabs" role="tablist">
