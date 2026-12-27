@@ -513,7 +513,7 @@
         <div class="kpi-card">
           <div class="kpi-val">1.11–2.12&times;</div>
           <div class="kpi-lbl">End-to-End Speedup</div>
-          <div class="kpi-sub">Across MiniMax-H3 Turbo &amp; LynnReal-Omni</div>
+          <div class="kpi-sub">Across two Ref2V backbones</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-val">3.2&times; IoU</div>
@@ -531,7 +531,7 @@
         <img src="assets/arch_overview.png" alt="PROFIT architecture overview comparing proxy-based vs. proxy-free code-to-video generation" data-zoom />
         <div class="fig-cap">
           <strong>Figure 1. Proxy-based vs. Proxy-free Code-to-Video (PROFIT).</strong>
-          Conventional code-to-video pipelines (left) invoke an external 3D rendering engine and video VAE on every edit (10.0–30.7 s conditioning time per clip on a single GPU). PROFIT (right) compiles executable 3D scene code (Blender Python or Three.js) into per-frame geometry, scene numerics, camera pose, and a 3D floor grid, mapping them through an 80.5M-parameter 3D encoder directly into the frozen Ref2V DiT reference latent space in 0.05–0.72 s (a 42–240&times; conditioning speedup).
+          Conventional code-to-video pipelines (left) call an external 3D rendering engine and video VAE on every edit (10.0–30.7 s conditioning time per clip on a single GPU). PROFIT (right) compiles 3D scene code (Blender or Three.js) into per-frame geometry, scene attributes, camera pose, and a 3D floor grid, mapping them through a 3D encoder directly into the frozen Ref2V DiT reference latent space in 0.05–0.72 s (a 42–240&times; conditioning speedup).
         </div>
       </div>
     </div>
@@ -542,7 +542,7 @@
       <div class="container">
         <h2>Abstract</h2>
         <div class="abstract-box">
-          Executable 3D scene programs (e.g., Blender Python, Three.js) offer an exact, editable interface for directing object trajectories, 3D occlusions, camera motion, and multi-shot cuts in video generation. Existing code-to-video diffusion pipelines rely on an external <em>proxy-rendering bottleneck</em>: a 3D engine rasterizes a white-model proxy video, which a video VAE encodes into reference tokens. This approach is slow and introduces a domain gap between synthetic proxies and photorealistic video. We introduce <strong>PROFIT</strong>, a proxy-free code-to-video framework that eliminates external 3D rendering and reference VAE encoding at inference while keeping the video DiT frozen. Our method compiles executable 3D scene code into per-frame geometry, scene numerics, and a 3D floor grid, which a 3D encoder maps directly into the backbone's reference latent space. End-to-end fine-tuning on real videos further improves motion alignment, enabling pure-code conditioning to match or surpass rendered 3D proxies without updating the DiT. At inference, PROFIT accelerates conditioning by 42–240&times; over textureless 3D proxies, translating to 1.11–1.57&times; end-to-end speedup (up to 1.96–2.12&times; when paired with early-step injection) while serving as a drop-in proxy-free frontend for early-step conditioning frameworks. Across MiniMax-H3 Turbo and LynnReal-Omni, PROFIT consistently outperforms native generation across compositional, 3D physics, trajectory, and multi-duration production video benchmarks, including up to 3.2&times; higher 3D bounding-box overlap on Physion and +17.2% DINO-Sim fidelity to 3D proxies, while matching or surpassing rendered 3D proxies in motion alignment and visual quality.
+          Executable 3D scene programs (e.g., Blender, Three.js) provide an exact, editable way to control object trajectories, 3D occlusions, camera motion, and multi-shot cuts in video generation. Existing code-to-video pipelines rely on a slow proxy-rendering step: a 3D engine renders a textureless proxy video, which a video VAE encodes into reference tokens. This adds heavy rendering overhead and creates a gap between synthetic proxies and real video. We introduce <strong>PROFIT</strong>, a proxy-free code-to-video framework that removes external 3D rendering and reference VAE encoding at inference while keeping the video DiT frozen. Instead of rendering pixels, PROFIT compiles 3D scene code into per-frame geometry, scene attributes, and a 3D floor grid, and maps them with a 3D encoder directly into the backbone's reference latent space. End-to-end fine-tuning on real videos further improves motion alignment, allowing pure-code conditioning to match or surpass rendered 3D proxies without updating the DiT. At inference, PROFIT speeds up conditioning by 42–240&times; over textureless 3D proxies and end-to-end generation by 1.11–1.57&times; (up to 1.96–2.12&times; when paired with early-step injection). Across two video backbones, PROFIT consistently outperforms native generation across compositional, 3D physics, trajectory, and multi-shot video benchmarks, including up to 3.2&times; higher 3D bounding-box overlap on Physion and +17.2% DINO similarity to 3D proxies, while matching or surpassing rendered 3D proxies in motion alignment and visual quality.
         </div>
       </div>
     </section>
@@ -551,21 +551,21 @@
       <div class="container">
         <h2>Method Overview</h2>
         <p>
-          Rather than feeding raw 3D code into a text encoder or invoking an external graphics engine at inference, PROFIT decomposes proxy-free conditioning into deterministic spatiotemporal compilation, pose-modulated 3D encoding, and two-stage training with frozen DiT weights.
+          Rather than feeding raw 3D code into a text encoder or calling an external graphics engine at inference, PROFIT combines 3D scene compilation, pose-modulated 3D encoding, and two-stage training with frozen DiT weights.
         </p>
         <div class="grid-3">
           <div class="card">
             <span class="step-badge">1 · 3D Scene Compiler</span>
-            <h3>Spatiotemporal Grounding</h3>
+            <h3>3D Scene Compilation</h3>
             <p>
-              Parses executable Blender Python (<code>import bpy</code>) and Three.js scripts on CPU without a renderer into three aligned streams on the latent grid: 3D geometry (projected bounds, depth, velocity, masks, camera extrinsics), explicit scene numerics (lighting, fog, static props, shot cuts), and a world-anchored 3D perspective floor grid providing texture-free camera parallax.
+              Parses Blender and Three.js scripts on CPU without a renderer into three aligned feature streams on the latent grid: 3D geometry (object bounds, depth, velocity, masks, camera pose), scene attributes (lighting, fog, static props, shot cuts), and a 3D floor grid providing texture-free camera parallax.
             </p>
           </div>
           <div class="card">
             <span class="step-badge">2 · 3D U-Net Encoder</span>
             <h3>Pose-Modulated Latent Mapping</h3>
             <p>
-              Per-voxel entity archetype embeddings are modulated by 6-DoF camera pose via FiLM and fused with the compiled streams. An 80.5M-parameter 3D U-Net with duration-agnostic 3D bottleneck attention maps the compiled scene directly into the frozen Ref2V backbone's reference latent space.
+              Object category embeddings are modulated by camera pose via FiLM and combined with the compiled streams. A 3D U-Net maps the compiled scene directly into the frozen Ref2V backbone's reference latent space.
             </p>
           </div>
           <div class="card">
@@ -583,7 +583,7 @@
       <div class="container">
         <h2>Quantitative Evaluation</h2>
         <p>
-          We evaluate PROFIT on two Ref2V backbones (<strong>MiniMax-H3 Turbo</strong> and <strong>LynnReal-Omni</strong>) across two scene complexity tiers: Easy Tier (public benchmarks using executable Blender Python scripts) and Hard Tier (asset-based production Blender and Three.js multi-shot videos across 5 s, 10 s, and 15 s). <em>Time (s)</em> reports mean per-clip end-to-end generation latency followed by 3D conditioning latency in parentheses on a single GPU.
+          We evaluate PROFIT on two Ref2V backbones (<strong>MiniMax-H3 Turbo</strong> and <strong>LynnReal-Omni</strong>) across two scene complexity tiers: Easy Tier (public benchmarks using Blender scripts) and Hard Tier (asset-based Blender and Three.js multi-shot videos across 5 s, 10 s, and 15 s). <em>Time (s)</em> reports mean per-clip end-to-end generation latency followed by 3D conditioning latency in parentheses on a single GPU.
         </p>
 
         <div class="tabs" role="tablist">
@@ -692,7 +692,7 @@
                 </thead>
                 <tbody>
                   <tr><td class="left">Geometry</td><td>0.9243</td><td>0.6348</td><td>19.07</td><td>0.1320</td><td><strong>0.1881</strong></td></tr>
-                  <tr><td class="left">+ Numerics</td><td>0.9359</td><td>0.6563</td><td>19.15</td><td>0.1422</td><td>0.1649</td></tr>
+                  <tr><td class="left">+ Attributes</td><td>0.9359</td><td>0.6563</td><td>19.15</td><td>0.1422</td><td>0.1649</td></tr>
                   <tr class="ours-row"><td class="left method-cell">+ Floor Grid (Full)</td><td><strong>0.9531</strong></td><td><strong>0.6926</strong></td><td><strong>17.53</strong></td><td><strong>0.1578</strong></td><td>0.1739</td></tr>
                 </tbody>
               </table>
@@ -722,7 +722,7 @@
               </table>
             </div>
             <div class="abl-note">
-              Latent regularization anchors predictions to the pretrained reference manifold during frozen-DiT fine-tuning, recovering 0.54 px in EPE while improving camera alignment.
+              Latent regularization keeps predictions close to the backbone's reference latent space during fine-tuning, recovering 0.54 px in EPE while improving camera alignment.
             </div>
           </div>
 
@@ -749,7 +749,7 @@
               </table>
             </div>
             <div class="abl-note">
-              Shaded proxies trigger CG copy-through that collapses aesthetics (-0.062) and DINO (-0.286); removing the code compiler or Stage-1 distillation severely degrades motion alignment.
+              Shaded proxies leak synthetic CG appearance and collapse aesthetics (-0.062) and DINO (-0.286); removing the code compiler or Stage-1 distillation severely degrades motion alignment.
             </div>
           </div>
         </div>
