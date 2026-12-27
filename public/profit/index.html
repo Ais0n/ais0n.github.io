@@ -531,7 +531,7 @@
         <img src="assets/arch_overview.png" alt="PROFIT architecture overview comparing proxy-based vs. proxy-free code-to-video generation" data-zoom />
         <div class="fig-cap">
           <strong>Figure 1. Proxy-based vs. Proxy-free Code-to-Video (PROFIT).</strong>
-          Conventional code-to-video pipelines (left) invoke an external 3D rendering engine and video VAE on every edit (10.0–30.7 s conditioning time per clip on NVIDIA B200). PROFIT (right) compiles executable 3D scene code (Blender Python or Three.js) into per-frame geometry, scene numerics, camera pose, and a 3D floor grid, mapping them through an 80.5M-parameter 3D encoder directly into the frozen Ref2V DiT reference latent space in 0.05–0.72 s (a 42–240&times; conditioning speedup).
+          Conventional code-to-video pipelines (left) invoke an external 3D rendering engine and video VAE on every edit (10.0–30.7 s conditioning time per clip on a single GPU). PROFIT (right) compiles executable 3D scene code (Blender Python or Three.js) into per-frame geometry, scene numerics, camera pose, and a 3D floor grid, mapping them through an 80.5M-parameter 3D encoder directly into the frozen Ref2V DiT reference latent space in 0.05–0.72 s (a 42–240&times; conditioning speedup).
         </div>
       </div>
     </div>
@@ -583,7 +583,7 @@
       <div class="container">
         <h2>Quantitative Evaluation</h2>
         <p>
-          We evaluate PROFIT on two Ref2V backbones (<strong>MiniMax-H3 Turbo</strong>, 8-step, and <strong>LynnReal-Omni</strong>, 4-step) across two scene complexity tiers: Easy Tier (438 public benchmark cases using executable Blender Python <code>import bpy</code> scripts) and Hard Tier (asset-based production Blender and Three.js multi-shot videos: 108 clips in a balanced 2:1:1 mix of 54&times;5 s, 27&times;10 s, and 27&times;15 s on MiniMax-H3 Turbo; 54 verified 5 s clips on LynnReal-Omni). <em>Time (s)</em> reports mean per-clip end-to-end generation latency followed by 3D conditioning latency in parentheses on NVIDIA B200.
+          We evaluate PROFIT on two Ref2V backbones (<strong>MiniMax-H3 Turbo</strong>, 8-step, and <strong>LynnReal-Omni</strong>, 4-step) across two scene complexity tiers: Easy Tier (public benchmarks using executable Blender Python <code>import bpy</code> scripts) and Hard Tier (asset-based production Blender and Three.js multi-shot videos across 5 s, 10 s, and 15 s). <em>Time (s)</em> reports mean per-clip end-to-end generation latency followed by 3D conditioning latency in parentheses on a single GPU.
         </p>
 
         <div class="tabs" role="tablist">
@@ -662,8 +662,8 @@
         <div class="fig-card" style="margin-top: 26px;">
           <img src="assets/duration_scaling.png" alt="Scaling of proxy-free conditioning across 5s, 10s, and 15s multi-shot Hard-Tier scenes" data-zoom />
           <div class="fig-cap">
-            <strong>Figure 2. Duration Scaling on Multi-Shot Hard-Tier Scenes (MiniMax-H3 Turbo, n = 27 matched scenes).</strong>
-            (a) Across 5 s, 10 s, and 15 s horizons, PROFIT sustains high DINO similarity to rendered 3D proxies (0.743–0.775), maintaining a +15.8% to +20.8% margin over native generation. (b) Rendered proxy conditioning latency scales linearly with duration (10.0 s &rarr; 21.1 s &rarr; 30.7 s on B200, with the frozen video VAE accounting for 85–87% of the cost), whereas PROFIT stays sub-second (0.22 s &rarr; 0.49 s &rarr; 0.72 s, a 42.4–45.0&times; speedup).
+            <strong>Figure 2. Duration Scaling on Multi-Shot Hard-Tier Scenes (MiniMax-H3 Turbo).</strong>
+            (a) Across 5 s, 10 s, and 15 s horizons, PROFIT sustains high DINO similarity to rendered 3D proxies (0.743–0.775), maintaining a +15.8% to +20.8% margin over native generation. (b) Rendered proxy conditioning latency scales linearly with duration (10.0 s &rarr; 21.1 s &rarr; 30.7 s, with the frozen video VAE accounting for 85–87% of the cost), whereas PROFIT stays sub-second (0.22 s &rarr; 0.49 s &rarr; 0.72 s, a 42.4–45.0&times; speedup).
           </div>
         </div>
       </div>
@@ -869,16 +869,16 @@
 
     const easySpecs = [
       { hi: false, time: true,  dec: 1, bold: false },
-      { hi: true,  time: false, dec: 3, bold: true  },
-      { hi: true,  time: false, dec: 3, bold: true  },
-      { hi: true,  time: false, dec: 3, bold: true  },
-      { hi: true,  time: false, dec: 3, bold: true  },
-      { hi: true,  time: false, dec: 3, bold: true  },
-      { hi: false, time: false, dec: 2, bold: true  },
-      { hi: true,  time: false, dec: 3, bold: true  },
-      { hi: true,  time: false, dec: 3, bold: true  },
-      { hi: true,  time: false, dec: 3, bold: true  },
-      { hi: true,  time: false, dec: 3, bold: true  },
+      { hi: true,  time: false, dec: 3, bold: false },
+      { hi: true,  time: false, dec: 3, bold: false },
+      { hi: true,  time: false, dec: 3, bold: false },
+      { hi: true,  time: false, dec: 3, bold: false },
+      { hi: true,  time: false, dec: 3, bold: false },
+      { hi: false, time: false, dec: 2, bold: false },
+      { hi: true,  time: false, dec: 3, bold: false },
+      { hi: true,  time: false, dec: 3, bold: false },
+      { hi: true,  time: false, dec: 3, bold: false },
+      { hi: true,  time: false, dec: 3, bold: false },
     ];
     const easyGroups = [
       {
@@ -909,19 +909,19 @@
 
     const hardSpecs = [
       { hi: false, time: true,  dec: 1, bold: false },
-      { hi: false, time: false, dec: 2, bold: true  },
-      { hi: true,  time: false, dec: 4, bold: true  },
-      { hi: true,  time: false, dec: 4, bold: true  },
-      { hi: true,  time: false, dec: 4, bold: true  },
-      { hi: true,  time: false, dec: 3, bold: true  },
-      { hi: true,  time: false, dec: 3, bold: true  },
-      { hi: true,  time: false, dec: 3, bold: true  },
-      { hi: true,  time: false, dec: 3, bold: true  },
-      { hi: true,  time: false, dec: 3, bold: true  },
+      { hi: false, time: false, dec: 2, bold: false },
+      { hi: true,  time: false, dec: 4, bold: false },
+      { hi: true,  time: false, dec: 4, bold: false },
+      { hi: true,  time: false, dec: 4, bold: false },
+      { hi: true,  time: false, dec: 3, bold: false },
+      { hi: true,  time: false, dec: 3, bold: false },
+      { hi: true,  time: false, dec: 3, bold: false },
+      { hi: true,  time: false, dec: 3, bold: false },
+      { hi: true,  time: false, dec: 3, bold: false },
     ];
     const hardGroups = [
       {
-        backbone: "MiniMax-H3 Turbo<br><span style='font-weight:500;font-size:0.75rem;color:#64748b'>(108 clips, 2:1:1)</span>",
+        backbone: "MiniMax-H3 Turbo",
         rows: [
           { name: "Native",         vals: [[60.7, null],   27.81, 0.1001, 0.1234, 0.0704, 0.795, 0.583, 0.572, 0.535, 0.990] },
           { name: "PE + Code",      vals: [[61.1, 0.38],   27.73, 0.1244, 0.1458, 0.0721, 0.784, 0.568, 0.596, 0.539, 0.990] },
@@ -933,7 +933,7 @@
         ],
       },
       {
-        backbone: "LynnReal-Omni<br><span style='font-weight:500;font-size:0.75rem;color:#64748b'>(54 clips, 5 s)</span>",
+        backbone: "LynnReal-Omni",
         rows: [
           { name: "Native",         vals: [[14.6, null],  23.17, 0.1168, 0.1310, 0.0641, 0.812, 0.659, 0.714, 0.546, 0.979] },
           { name: "PE + Code",      vals: [[15.6, 0.20],  22.79, 0.0873, 0.1268, 0.0533, 0.785, 0.642, 0.731, 0.531, 0.980] },
