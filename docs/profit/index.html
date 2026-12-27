@@ -511,19 +511,19 @@
           <div class="kpi-sub">0.05 s vs. 12.43 s (Easy); 0.22–0.72 s vs. 10.0–30.7 s (Hard)</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-val">1.36–2.00&times;</div>
+          <div class="kpi-val">1.11–2.12&times;</div>
           <div class="kpi-lbl">End-to-End Speedup</div>
-          <div class="kpi-sub">On 4-step LynnReal-Omni (1.45&times; over CodeVideoModel)</div>
+          <div class="kpi-sub">Across 8-step MiniMax-H3 Turbo &amp; 4-step LynnReal-Omni</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-val">2.7&times; IoU</div>
+          <div class="kpi-val">3.2&times; IoU</div>
           <div class="kpi-lbl">3D Physics Control</div>
           <div class="kpi-sub">Over native on 8-scenario Physion; +19.6% MoveBench IoU</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-val">+14.3%</div>
+          <div class="kpi-val">+17.2%</div>
           <div class="kpi-lbl">DINO-Sim Proxy Fidelity</div>
-          <div class="kpi-sub">Sustained across 5 s, 10 s, and 15 s with Frozen DiT</div>
+          <div class="kpi-sub">Up to +20.8% across 5 s, 10 s, and 15 s with Frozen DiT</div>
         </div>
       </div>
 
@@ -542,7 +542,7 @@
       <div class="container">
         <h2>Abstract</h2>
         <div class="abstract-box">
-          Executable 3D scene programs (e.g., Blender Python, Three.js) offer an exact, editable interface for directing object trajectories, 3D occlusions, camera motion, and multi-shot cuts in video generation. Existing code-to-video diffusion pipelines rely on an external <em>proxy-rendering bottleneck</em>: a 3D engine rasterizes a white-model proxy video, which a video VAE encodes into reference tokens. This approach is slow and introduces a domain gap between synthetic proxies and photorealistic video. We introduce <strong>PROFIT</strong>, a proxy-free code-to-video framework that eliminates external 3D rendering and reference VAE encoding at inference while keeping the video DiT frozen. Our method compiles executable 3D scene code into per-frame geometry, scene numerics, and a 3D floor grid, which a 3D encoder maps directly into the backbone's reference latent space. End-to-end fine-tuning on real videos further improves motion alignment, enabling pure-code conditioning to match or surpass rendered 3D proxies without updating the DiT. At inference, PROFIT accelerates conditioning by 42–240&times; over textureless 3D proxies, translating to 1.36–1.45&times; end-to-end speedup on a 4-step backbone (up to 2.00&times; when paired with early-step injection) while also serving as a drop-in proxy-free frontend for early-step conditioning frameworks. Across two video diffusion backbones, PROFIT consistently outperforms native generation across compositional, 3D physics, trajectory, and multi-duration production video benchmarks, including up to 2.7&times; higher 3D bounding-box overlap on Physion and +14.3% DINO-Sim fidelity to 3D proxies, while matching or surpassing rendered 3D proxies in visual quality.
+          Executable 3D scene programs (e.g., Blender Python, Three.js) offer an exact, editable interface for directing object trajectories, 3D occlusions, camera motion, and multi-shot cuts in video generation. Existing code-to-video diffusion pipelines rely on an external <em>proxy-rendering bottleneck</em>: a 3D engine rasterizes a white-model proxy video, which a video VAE encodes into reference tokens. This approach is slow and introduces a domain gap between synthetic proxies and photorealistic video. We introduce <strong>PROFIT</strong>, a proxy-free code-to-video framework that eliminates external 3D rendering and reference VAE encoding at inference while keeping the video DiT frozen. Our method compiles executable 3D scene code into per-frame geometry, scene numerics, and a 3D floor grid, which a 3D encoder maps directly into the backbone's reference latent space. End-to-end fine-tuning on real videos further improves motion alignment, enabling pure-code conditioning to match or surpass rendered 3D proxies without updating the DiT. At inference, PROFIT accelerates conditioning by 42–240&times; over textureless 3D proxies, translating to 1.11–1.57&times; end-to-end speedup across 8-step and 4-step backbones (up to 1.96–2.12&times; when paired with early-step injection) while serving as a drop-in proxy-free frontend for early-step conditioning frameworks. Across MiniMax-H3 Turbo and LynnReal-Omni, PROFIT consistently outperforms native generation across compositional, 3D physics, trajectory, and multi-duration production video benchmarks, including up to 3.2&times; higher 3D bounding-box overlap on Physion and +17.2% DINO-Sim fidelity to 3D proxies, while matching or surpassing rendered 3D proxies in motion alignment and visual quality.
         </div>
       </div>
     </section>
@@ -583,7 +583,7 @@
       <div class="container">
         <h2>Quantitative Evaluation</h2>
         <p>
-          We evaluate PROFIT on two Ref2V backbones (<strong>MiniMax-H3</strong> and <strong>LynnReal-Omni</strong>) across two scene complexity tiers: Easy Tier (438 public benchmark cases using executable Blender Python <code>import bpy</code> scripts) and Hard Tier (asset-based production Blender and Three.js multi-shot videos: 108 clips in a balanced 2:1:1 mix of 54&times;5 s, 27&times;10 s, and 27&times;15 s on MiniMax-H3; 54 verified 5 s clips on LynnReal-Omni). <em>Time (s)</em> reports mean per-clip end-to-end generation latency followed by 3D conditioning latency in parentheses on NVIDIA B200.
+          We evaluate PROFIT on two Ref2V backbones (<strong>MiniMax-H3 Turbo</strong>, 8-step, and <strong>LynnReal-Omni</strong>, 4-step) across two scene complexity tiers: Easy Tier (438 public benchmark cases using executable Blender Python <code>import bpy</code> scripts) and Hard Tier (asset-based production Blender and Three.js multi-shot videos: 108 clips in a balanced 2:1:1 mix of 54&times;5 s, 27&times;10 s, and 27&times;15 s on MiniMax-H3 Turbo; 54 verified 5 s clips on LynnReal-Omni). <em>Time (s)</em> reports mean per-clip end-to-end generation latency followed by 3D conditioning latency in parentheses on NVIDIA B200.
         </p>
 
         <div class="tabs" role="tablist">
@@ -662,8 +662,8 @@
         <div class="fig-card" style="margin-top: 26px;">
           <img src="assets/duration_scaling.png" alt="Scaling of proxy-free conditioning across 5s, 10s, and 15s multi-shot Hard-Tier scenes" data-zoom />
           <div class="fig-cap">
-            <strong>Figure 2. Duration Scaling on Multi-Shot Hard-Tier Scenes (MiniMax-H3, n = 27 matched scenes).</strong>
-            (a) Across 5 s, 10 s, and 15 s horizons, PROFIT sustains high DINO similarity to rendered 3D proxies (0.796–0.834), maintaining a +12.1% to +16.2% margin over native generation. (b) Rendered proxy conditioning latency scales linearly with duration (10.0 s &rarr; 21.1 s &rarr; 30.7 s on B200, with the frozen video VAE accounting for 85–87% of the cost), whereas PROFIT stays sub-second (0.22 s &rarr; 0.49 s &rarr; 0.72 s, a 42.4–45.0&times; speedup).
+            <strong>Figure 2. Duration Scaling on Multi-Shot Hard-Tier Scenes (MiniMax-H3 Turbo, n = 27 matched scenes).</strong>
+            (a) Across 5 s, 10 s, and 15 s horizons, PROFIT sustains high DINO similarity to rendered 3D proxies (0.743–0.775), maintaining a +15.8% to +20.8% margin over native generation. (b) Rendered proxy conditioning latency scales linearly with duration (10.0 s &rarr; 21.1 s &rarr; 30.7 s on B200, with the frozen video VAE accounting for 85–87% of the cost), whereas PROFIT stays sub-second (0.22 s &rarr; 0.49 s &rarr; 0.72 s, a 42.4–45.0&times; speedup).
           </div>
         </div>
       </div>
@@ -882,14 +882,15 @@
     ];
     const easyGroups = [
       {
-        backbone: "MiniMax-H3",
+        backbone: "MiniMax-H3 Turbo",
         rows: [
-          { name: "Native",         vals: [[105.0, null],  0.639, 0.451, 0.635, 0.076, 0.613, 3.77, 0.418, 0.686, 0.594, 0.990] },
-          { name: "PE + Code",      vals: [[105.0, 0.03],  0.659, 0.441, 0.664, 0.071, 0.819, 3.85, 0.409, 0.682, 0.613, 0.990] },
-          { name: "CodeVideoModel", vals: [[173.8, 12.43], 0.664, 0.584, 0.710, 0.197, 0.756, 3.85, 0.528, 0.675, 0.615, 0.991] },
-          { name: "3D Proxy",       vals: [[334.1, 12.43], 0.657, 0.556, 0.692, 0.163, 0.788, 3.55, 0.505, 0.672, 0.615, 0.992] },
-          { name: "PROFIT Distill", vals: [[321.8, 0.05],  0.645, 0.567, 0.695, 0.196, 0.638, 3.92, 0.532, 0.681, 0.616, 0.991], ours: true },
-          { name: "PROFIT E2E FT",  vals: [[321.8, 0.05],  0.667, 0.538, 0.691, 0.184, 0.600, 3.95, 0.518, 0.675, 0.617, 0.991], ours: true },
+          { name: "Native",         vals: [[24.0, null],  0.642, 0.458, 0.648, 0.064, 0.838, 4.49, 0.410, 0.583, 0.618, 0.993] },
+          { name: "PE + Code",      vals: [[24.0, 0.03],  0.642, 0.492, 0.674, 0.068, 0.600, 4.55, 0.408, 0.616, 0.624, 0.992] },
+          { name: "3D Proxy",       vals: [[64.4, 12.43], 0.681, 0.576, 0.691, 0.177, 0.525, 3.44, 0.547, 0.666, 0.616, 0.992] },
+          { name: "PROFIT Distill", vals: [[52.1, 0.05],  0.687, 0.574, 0.698, 0.207, 0.631, 3.51, 0.548, 0.665, 0.616, 0.992], ours: true },
+          { name: "PROFIT E2E FT",  vals: [[52.1, 0.05],  0.691, 0.557, 0.689, 0.190, 0.631, 3.53, 0.537, 0.666, 0.617, 0.992], ours: true },
+          { name: "CodeVideoModel", vals: [[45.2, 12.43], 0.674, 0.551, 0.702, 0.162, 0.525, 3.52, 0.532, 0.668, 0.615, 0.992] },
+          { name: "+ PROFIT",       vals: [[32.8, 0.05],  0.694, 0.554, 0.699, 0.181, 0.669, 3.59, 0.541, 0.665, 0.615, 0.992], ours: true, indent: true },
         ],
       },
       {
@@ -897,10 +898,11 @@
         rows: [
           { name: "Native",         vals: [[14.6, null],  0.651, 0.421, 0.633, 0.100, 0.625, 4.56, 0.407, 0.735, 0.609, 0.984] },
           { name: "PE + Code",      vals: [[15.5, 0.03],  0.625, 0.430, 0.650, 0.144, 0.706, 4.66, 0.399, 0.740, 0.609, 0.981] },
-          { name: "CodeVideoModel", vals: [[34.1, 12.43], 0.680, 0.551, 0.697, 0.328, 0.800, 3.75, 0.577, 0.741, 0.609, 0.985] },
           { name: "3D Proxy",       vals: [[46.1, 12.43], 0.692, 0.579, 0.712, 0.276, 0.781, 3.71, 0.601, 0.737, 0.611, 0.986] },
           { name: "PROFIT Distill", vals: [[33.8, 0.05],  0.673, 0.543, 0.686, 0.266, 0.619, 3.66, 0.597, 0.734, 0.615, 0.987], ours: true },
           { name: "PROFIT E2E FT",  vals: [[33.8, 0.05],  0.674, 0.532, 0.686, 0.274, 0.638, 3.65, 0.603, 0.736, 0.611, 0.987], ours: true },
+          { name: "CodeVideoModel", vals: [[34.1, 12.43], 0.680, 0.551, 0.697, 0.328, 0.800, 3.75, 0.577, 0.741, 0.609, 0.985] },
+          { name: "+ PROFIT",       vals: [[21.7, 0.05],  0.681, 0.565, 0.697, 0.256, 0.625, 3.71, 0.581, 0.735, 0.613, 0.986], ours: true, indent: true },
         ],
       },
     ];
@@ -919,15 +921,15 @@
     ];
     const hardGroups = [
       {
-        backbone: "MiniMax-H3<br><span style='font-weight:500;font-size:0.75rem;color:#64748b'>(108 clips, 2:1:1)</span>",
+        backbone: "MiniMax-H3 Turbo<br><span style='font-weight:500;font-size:0.75rem;color:#64748b'>(108 clips, 2:1:1)</span>",
         rows: [
-          { name: "Native",         vals: [[334.7, null],   27.81, 0.1085, 0.1145, 0.0526, 0.833, 0.671, 0.675, 0.538, 0.988] },
-          { name: "PE + Code",      vals: [[335.1, 0.38],   27.03, 0.0876, 0.1145, 0.0588, 0.810, 0.647, 0.689, 0.544, 0.988] },
-          { name: "3D Proxy",       vals: [[1104.0, 17.95], 26.48, 0.1430, 0.1407, 0.0661, null,  null,  0.669, 0.556, 0.989] },
-          { name: "PROFIT Distill", vals: [[1086.4, 0.42],  26.89, 0.1285, 0.1618, 0.0606, 0.907, 0.810, 0.667, 0.551, 0.989], ours: true },
-          { name: "PROFIT E2E FT",  vals: [[1086.4, 0.42],  26.89, 0.1278, 0.1728, 0.0626, 0.907, 0.809, 0.670, 0.555, 0.989], ours: true },
-          { name: "CodeVideoModel", vals: [[548.0, 17.95],  25.02, 0.1440, 0.1587, 0.0568, 0.887, 0.766, 0.671, 0.556, 0.990] },
-          { name: "+ PROFIT",       vals: [[530.5, 0.42],   25.36, 0.1387, 0.1609, 0.0530, 0.867, 0.722, 0.672, 0.560, 0.990], ours: true, indent: true },
+          { name: "Native",         vals: [[60.7, null],   27.81, 0.1001, 0.1234, 0.0704, 0.795, 0.583, 0.572, 0.535, 0.990] },
+          { name: "PE + Code",      vals: [[61.1, 0.38],   27.73, 0.1244, 0.1458, 0.0721, 0.784, 0.568, 0.596, 0.539, 0.990] },
+          { name: "3D Proxy",       vals: [[182.4, 17.95], 22.37, 0.1701, 0.1583, 0.0732, null,  null,  0.627, 0.543, 0.991] },
+          { name: "PROFIT Distill", vals: [[164.9, 0.42],  22.18, 0.1542, 0.1651, 0.0710, 0.868, 0.753, 0.641, 0.540, 0.990], ours: true },
+          { name: "PROFIT E2E FT",  vals: [[164.9, 0.42],  22.02, 0.1517, 0.1365, 0.0686, 0.869, 0.755, 0.637, 0.539, 0.990], ours: true },
+          { name: "CodeVideoModel", vals: [[109.6, 17.95], 22.63, 0.1486, 0.1440, 0.0740, 0.911, 0.859, 0.627, 0.541, 0.991] },
+          { name: "+ PROFIT",       vals: [[92.1, 0.42],   22.32, 0.1454, 0.1378, 0.0704, 0.864, 0.746, 0.636, 0.540, 0.990], ours: true, indent: true },
         ],
       },
       {
