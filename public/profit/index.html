@@ -691,14 +691,14 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <tr><td class="left">Geometry</td><td>0.9243</td><td>0.6348</td><td>19.07</td><td>0.1320</td><td><strong>0.1881</strong></td></tr>
-                  <tr><td class="left">+ Attributes</td><td>0.9359</td><td>0.6563</td><td>19.15</td><td>0.1422</td><td>0.1649</td></tr>
-                  <tr class="ours-row"><td class="left method-cell">+ Floor Grid (Full)</td><td><strong>0.9531</strong></td><td><strong>0.6926</strong></td><td><strong>17.53</strong></td><td><strong>0.1578</strong></td><td>0.1739</td></tr>
+                  <tr><td class="left">Geometry</td><td>0.9243</td><td>0.6348</td><td>20.57</td><td>0.0731</td><td>0.0937</td></tr>
+                  <tr><td class="left">+ Attributes</td><td>0.9359</td><td>0.6563</td><td>20.39</td><td>0.0948</td><td>0.1094</td></tr>
+                  <tr class="ours-row"><td class="left method-cell">+ Floor Grid (Full)</td><td><strong>0.9531</strong></td><td><strong>0.6926</strong></td><td><strong>19.08</strong></td><td><strong>0.1048</strong></td><td><strong>0.1365</strong></td></tr>
                 </tbody>
               </table>
             </div>
             <div class="abl-note">
-              Adding the world-anchored 3D floor grid restores texture-free background parallax, cutting flow EPE by 1.62 px and lifting dense flow cosine by 11% relative.
+              Adding scene attributes and the world-anchored 3D floor grid monotonically improves all five metrics, cutting flow EPE by 1.49 px overall and lifting camera alignment by 25% relative.
             </div>
           </div>
 
@@ -715,14 +715,14 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <tr><td class="left">Distillation only</td><td><strong>17.53</strong></td><td>0.1578</td><td>0.1739</td></tr>
-                  <tr><td class="left">Without reg. (&lambda;=0)</td><td>18.22</td><td><strong>0.1787</strong></td><td>0.1738</td></tr>
-                  <tr class="ours-row"><td class="left method-cell">With reg. (&lambda;=0.025)</td><td>17.68</td><td>0.1746</td><td><strong>0.1845</strong></td></tr>
+                  <tr><td class="left">Distillation only</td><td><strong>19.08</strong></td><td>0.1048</td><td>0.1365</td></tr>
+                  <tr><td class="left">Without reg. (&lambda;=0)</td><td>19.63</td><td><strong>0.1131</strong></td><td>0.1092</td></tr>
+                  <tr class="ours-row"><td class="left method-cell">With reg. (&lambda;=0.025)</td><td>19.25</td><td>0.1064</td><td><strong>0.1473</strong></td></tr>
                 </tbody>
               </table>
             </div>
             <div class="abl-note">
-              Latent regularization keeps predictions close to the backbone's reference latent space during fine-tuning, recovering 0.54 px in EPE while improving camera alignment.
+              Latent regularization keeps predictions close to the backbone's reference latent space during fine-tuning, recovering 0.38 px in EPE while boosting camera alignment.
             </div>
           </div>
 
@@ -741,10 +741,10 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <tr><td class="left">Shaded 3D Proxy</td><td>18.51</td><td><strong>0.2162</strong></td><td><strong>0.2448</strong></td><td>0.492</td><td>0.515</td></tr>
-                  <tr><td class="left">w/o Code Compiler</td><td>20.31</td><td>0.1298</td><td>0.1176</td><td>0.543</td><td>0.754</td></tr>
-                  <tr><td class="left">Stage 2 Only</td><td>21.25</td><td>0.1480</td><td>0.1337</td><td>0.553</td><td>0.705</td></tr>
-                  <tr class="ours-row"><td class="left method-cell">PROFIT (Full)</td><td><strong>17.68</strong></td><td>0.1746</td><td>0.1845</td><td><strong>0.554</strong></td><td><strong>0.801</strong></td></tr>
+                  <tr><td class="left">Shaded 3D Proxy</td><td>19.96</td><td><strong>0.1440</strong></td><td><strong>0.1740</strong></td><td>0.492</td><td>0.515</td></tr>
+                  <tr><td class="left">w/o Code Compiler</td><td>21.49</td><td>0.0747</td><td>0.0920</td><td>0.543</td><td>0.754</td></tr>
+                  <tr><td class="left">Stage 2 Only</td><td>22.62</td><td>0.0865</td><td>0.0653</td><td>0.553</td><td>0.705</td></tr>
+                  <tr class="ours-row"><td class="left method-cell">PROFIT (Full)</td><td><strong>19.25</strong></td><td>0.1064</td><td>0.1473</td><td><strong>0.554</strong></td><td><strong>0.801</strong></td></tr>
                 </tbody>
               </table>
             </div>
@@ -899,10 +899,10 @@
           { name: "Native",         vals: [[14.6, null],  0.651, 0.421, 0.633, 0.100, 0.625, 4.56, 0.407, 0.735, 0.609, 0.984] },
           { name: "PE + Code",      vals: [[15.5, 0.03],  0.625, 0.430, 0.650, 0.144, 0.706, 4.66, 0.399, 0.740, 0.609, 0.981] },
           { name: "3D Proxy",       vals: [[46.1, 12.43], 0.692, 0.579, 0.712, 0.276, 0.781, 3.71, 0.601, 0.737, 0.611, 0.986] },
-          { name: "PROFIT Distill", vals: [[33.8, 0.05],  0.673, 0.543, 0.686, 0.266, 0.619, 3.66, 0.597, 0.734, 0.615, 0.987], ours: true },
-          { name: "PROFIT E2E FT",  vals: [[33.8, 0.05],  0.674, 0.532, 0.686, 0.274, 0.638, 3.65, 0.603, 0.736, 0.611, 0.987], ours: true },
+          { name: "PROFIT Distill", vals: [[33.8, 0.05],  0.673, 0.543, 0.686, 0.252, 0.800, 3.66, 0.597, 0.734, 0.615, 0.987], ours: true },
+          { name: "PROFIT E2E FT",  vals: [[33.8, 0.05],  0.674, 0.532, 0.686, 0.259, 0.706, 3.65, 0.603, 0.736, 0.611, 0.987], ours: true },
           { name: "CodeVideoModel", vals: [[34.1, 12.43], 0.680, 0.551, 0.697, 0.328, 0.800, 3.75, 0.577, 0.741, 0.609, 0.985] },
-          { name: "+ PROFIT",       vals: [[21.7, 0.05],  0.681, 0.565, 0.697, 0.256, 0.625, 3.71, 0.581, 0.735, 0.613, 0.986], ours: true, indent: true },
+          { name: "+ PROFIT",       vals: [[21.7, 0.05],  0.681, 0.565, 0.697, 0.244, 0.731, 3.71, 0.581, 0.735, 0.613, 0.986], ours: true, indent: true },
         ],
       },
     ];
@@ -923,25 +923,25 @@
       {
         backbone: "MiniMax-H3 Turbo",
         rows: [
-          { name: "Native",         vals: [[60.7, null],   27.81, 0.1001, 0.1234, 0.0704, 0.795, 0.583, 0.572, 0.535, 0.990] },
-          { name: "PE + Code",      vals: [[61.1, 0.38],   27.73, 0.1244, 0.1458, 0.0721, 0.784, 0.568, 0.596, 0.539, 0.990] },
-          { name: "3D Proxy",       vals: [[182.4, 17.95], 22.37, 0.1701, 0.1583, 0.0732, null,  null,  0.627, 0.543, 0.991] },
-          { name: "PROFIT Distill", vals: [[164.9, 0.42],  22.18, 0.1542, 0.1651, 0.0710, 0.868, 0.753, 0.641, 0.540, 0.990], ours: true },
-          { name: "PROFIT E2E FT",  vals: [[164.9, 0.42],  22.02, 0.1517, 0.1365, 0.0686, 0.869, 0.755, 0.637, 0.539, 0.990], ours: true },
-          { name: "CodeVideoModel", vals: [[109.6, 17.95], 22.63, 0.1486, 0.1440, 0.0740, 0.911, 0.859, 0.627, 0.541, 0.991] },
-          { name: "+ PROFIT",       vals: [[92.1, 0.42],   22.32, 0.1454, 0.1378, 0.0704, 0.864, 0.746, 0.636, 0.540, 0.990], ours: true, indent: true },
+          { name: "Native",         vals: [[60.7, null],   28.20, 0.0933, 0.0977, 0.0728, 0.795, 0.583, 0.572, 0.535, 0.990] },
+          { name: "PE + Code",      vals: [[61.1, 0.38],   27.89, 0.1184, 0.1198, 0.0754, 0.784, 0.568, 0.596, 0.539, 0.990] },
+          { name: "3D Proxy",       vals: [[182.4, 17.95], 23.12, 0.1419, 0.1090, 0.0727, null,  null,  0.627, 0.543, 0.991] },
+          { name: "PROFIT Distill", vals: [[164.9, 0.42],  23.14, 0.1448, 0.1182, 0.0659, 0.868, 0.753, 0.641, 0.540, 0.990], ours: true },
+          { name: "PROFIT E2E FT",  vals: [[164.9, 0.42],  23.18, 0.1331, 0.0903, 0.0633, 0.869, 0.755, 0.637, 0.539, 0.990], ours: true },
+          { name: "CodeVideoModel", vals: [[109.6, 17.95], 23.33, 0.1259, 0.1046, 0.0714, 0.911, 0.859, 0.627, 0.541, 0.991] },
+          { name: "+ PROFIT",       vals: [[92.1, 0.42],   23.18, 0.1346, 0.1107, 0.0662, 0.864, 0.746, 0.636, 0.540, 0.990], ours: true, indent: true },
         ],
       },
       {
         backbone: "LynnReal-Omni",
         rows: [
-          { name: "Native",         vals: [[14.6, null],  23.17, 0.1168, 0.1310, 0.0641, 0.812, 0.659, 0.714, 0.546, 0.979] },
-          { name: "PE + Code",      vals: [[15.6, 0.20],  22.79, 0.0873, 0.1268, 0.0533, 0.785, 0.642, 0.731, 0.531, 0.980] },
-          { name: "3D Proxy",       vals: [[43.7, 10.04], 18.21, 0.1740, 0.1951, 0.0686, null,  null,  0.734, 0.538, 0.980] },
-          { name: "PROFIT Distill", vals: [[33.9, 0.22],  17.53, 0.1578, 0.1739, 0.0700, 0.887, 0.802, 0.729, 0.550, 0.979], ours: true },
-          { name: "PROFIT E2E FT",  vals: [[33.9, 0.22],  17.68, 0.1746, 0.1845, 0.0665, 0.886, 0.801, 0.732, 0.554, 0.979], ours: true },
-          { name: "CodeVideoModel", vals: [[31.7, 10.04], 17.29, 0.1783, 0.2053, 0.0699, 0.926, 0.894, 0.735, 0.544, 0.979] },
-          { name: "+ PROFIT",       vals: [[21.8, 0.22],  17.76, 0.1686, 0.2050, 0.0653, 0.884, 0.799, 0.731, 0.547, 0.977], ours: true, indent: true },
+          { name: "Native",         vals: [[58.7, null],   27.70, 0.0750, 0.0858, 0.0589, 0.810, 0.647, 0.708, 0.543, 0.980] },
+          { name: "PE + Code",      vals: [[59.8, 0.38],   27.22, 0.0911, 0.0876, 0.0596, 0.791, 0.631, 0.719, 0.536, 0.980] },
+          { name: "3D Proxy",       vals: [[147.3, 17.95], 23.41, 0.1555, 0.1306, 0.0722, null,  null,  0.719, 0.545, 0.981] },
+          { name: "PROFIT Distill", vals: [[129.8, 0.42],  23.96, 0.1328, 0.1475, 0.0666, 0.882, 0.781, 0.715, 0.547, 0.980], ours: true },
+          { name: "PROFIT E2E FT",  vals: [[129.8, 0.42],  23.79, 0.1312, 0.1390, 0.0724, 0.882, 0.782, 0.711, 0.550, 0.980], ours: true },
+          { name: "CodeVideoModel", vals: [[100.6, 17.95], 23.73, 0.1476, 0.1466, 0.0710, 0.928, 0.889, 0.720, 0.547, 0.980] },
+          { name: "+ PROFIT",       vals: [[83.1, 0.42],   23.93, 0.1076, 0.1280, 0.0660, 0.880, 0.777, 0.714, 0.545, 0.979], ours: true, indent: true },
         ],
       },
     ];
