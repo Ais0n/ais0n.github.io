@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PROFIT: Proxy-Free Code-to-Video Generation</title>
+  <meta name="description" content="PROFIT eliminates external 3D rendering and reference VAE encoding at inference for controllable code-to-video generation, cutting conditioning latency by 42-240x while keeping the video DiT frozen." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --border: #e2e8f0;
+      --ink: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --teal: #0d9488;
+      --teal-dark: #0f766e;
+      --teal-soft: #ecfdf5;
+      --blue: #3b6bf6;
+      --red: #dc2626;
+      --radius: 14px;
+      --max-w: 1080px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Sticky Navbar */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .nav-brand {
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      font-size: 1rem;
+      color: var(--ink);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-brand span.dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--teal);
+      display: inline-block;
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+    .nav-links a:hover { color: var(--teal-dark); }
+
+    /* Containers & Sections */
+    .container {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    section {
+      padding: 56px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    section:last-of-type { border-bottom: none; }
+
+    /* Hero */
+    .hero {
+      padding: 56px 0 44px;
+      text-align: center;
+      background: radial-gradient(circle at 50% -10%, rgba(13, 148, 136, 0.08), transparent 58%);
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--teal-dark);
+      background: var(--teal-soft);
+      border: 1px solid #a7f3d0;
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0 auto 16px;
+      max-width: 860px;
+      font-size: clamp(2rem, 4.2vw, 3rem);
+      line-height: 1.16;
+      letter-spacing: -0.025em;
+      font-weight: 800;
+    }
+    .title-accent { color: var(--teal-dark); }
+    .subtitle {
+      max-width: 740px;
+      margin: 0 auto 22px;
+      color: var(--muted);
+      font-size: 1.08rem;
+    }
+    .authors {
+      font-size: 1.02rem;
+      font-weight: 500;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .authors a {
+      color: var(--ink);
+      text-decoration: none;
+      border-bottom: 1px dotted #94a3b8;
+    }
+    .authors a:hover { color: var(--teal-dark); border-color: var(--teal-dark); }
+    .affil {
+      font-size: 0.9rem;
+      color: var(--subtle);
+      margin-bottom: 24px;
+    }
+
+    /* Action Buttons */
+    .btn-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 36px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .btn:hover {
+      border-color: var(--teal);
+      color: var(--teal-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+    .btn-primary {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: var(--teal-dark);
+      border-color: var(--teal-dark);
+      color: #fff;
+    }
+    .btn-disabled {
+      opacity: 0.72;
+      cursor: default;
+    }
+    .btn-disabled:hover {
+      transform: none;
+      box-shadow: none;
+      border-color: var(--border);
+      color: var(--ink);
+    }
+
+    /* Metric Highlight Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 34px;
+      text-align: left;
+    }
+    @media (max-width: 820px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px) { .kpi-grid { grid-template-columns: 1fr; } }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+    .kpi-val {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--teal-dark);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    .kpi-lbl {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-top: 4px;
+    }
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--subtle);
+      margin-top: 2px;
+    }
+
+    /* Figures */
+    .fig-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+    }
+    .fig-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 8px;
+      cursor: zoom-in;
+    }
+    .fig-cap {
+      margin-top: 12px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      text-align: left;
+      line-height: 1.58;
+    }
+    .fig-cap strong { color: var(--ink); }
+
+    /* Headings & Prose */
+    h2 {
+      margin: 0 0 18px;
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    h3 {
+      margin: 0 0 10px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    p { margin: 0 0 14px; color: var(--muted); }
+    .abstract-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--teal);
+      border-radius: var(--radius);
+      padding: 22px 26px;
+      font-size: 0.98rem;
+      color: #1e293b;
+    }
+
+    /* Method 3-column Cards */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 20px;
+    }
+    @media (max-width: 820px) { .grid-3 { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .step-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--teal-dark);
+      background: var(--teal-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .card p { font-size: 0.9rem; margin-bottom: 0; }
+
+    /* Tabs */
+    .tabs {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 18px;
+      gap: 4px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 16px;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Tables with Paper Heatmap Shading */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: #fff;
+      margin-bottom: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      white-space: nowrap;
+    }
+    th, td {
+      padding: 8px 9px;
+      text-align: center;
+      border-bottom: 1px solid #edf2f7;
+    }
+    th {
+      background: #f8fafc;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.79rem;
+    }
+    th.sub-h {
+      font-weight: 600;
+      color: var(--muted);
+      border-bottom: 1.5px solid #cbd5e1;
+    }
+    td.left, th.left { text-align: left; }
+    tr.group-sep td { border-top: 2px solid #cbd5e1; }
+    tr.ours-row td.method-cell { font-weight: 700; color: var(--teal-dark); }
+    .legend-note {
+      font-size: 0.82rem;
+      color: var(--subtle);
+      margin-bottom: 24px;
+    }
+    .swatch {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      vertical-align: -2px;
+      margin-right: 4px;
+    }
+
+    /* Ablation Grid */
+    .abl-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 16px;
+    }
+    @media (max-width: 960px) { .abl-grid { grid-template-columns: 1fr; } }
+    .abl-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      background: #fff;
+    }
+    .abl-card table { font-size: 0.78rem; }
+    .abl-card th, .abl-card td { padding: 6px 6px; }
+    .abl-note {
+      margin-top: 10px;
+      font-size: 0.83rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* Citation Box */
+    .cite-wrap {
+      position: relative;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.84rem;
+      line-height: 1.6;
+      overflow-x: auto;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: var(--teal); border-color: var(--teal); }
+
+    /* Lightbox Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.88);
+      padding: 24px;
+      align-items: center;
+      justify-content: center;
+      cursor: zoom-out;
+    }
+    .modal.open { display: flex; }
+    .modal img {
+      max-width: 96vw;
+      max-height: 92vh;
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+    }
+
+    footer {
+      padding: 32px 0 44px;
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--subtle);
+    }
+    footer a { color: var(--teal-dark); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="#"><span class="dot"></span> PROFIT</a>
+      <div class="nav-links">
+        <a href="#abstract">Abstract</a>
+        <a href="#method">Method</a>
+        <a href="#results">Results</a>
+        <a href="#ablations">Ablations</a>
+        <a href="#qualitative">Qualitative</a>
+        <a href="#citation">Citation</a>
+        <a href="https://yhuang.top/">Homepage</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <div class="eyebrow">Preprint 2026 · Code-to-Video Generation</div>
+      <h1><span class="title-accent">PROFIT</span>: Proxy-Free Code-to-Video Generation</h1>
+      <p class="subtitle">
+        Compiling executable 3D scene programs directly into frozen reference-to-video diffusion latents without external 3D rendering or video VAE encoding.
+      </p>
+      <div class="authors">
+        <a href="https://yhuang.top/">Yanwei Huang</a>, Mingxuan Zhu, Minghui Guo, Xinyu Liu, Shujie Li, Shiyuan Liu, Arpit Narechania, Yuanxing Zhang
+      </div>
+      <div class="affil">KlingAI Research · HKUST · SJTU · NUS · HKU · Preprint (2026)</div>
+
+      <div class="btn-row">
+        <span class="btn btn-disabled" title="Paper PDF link will be added upon arXiv release">Paper (arXiv Coming Soon)</span>
+        <a class="btn btn-primary" href="#results">Explore Results</a>
+        <a class="btn" href="#qualitative">Qualitative Showcase</a>
+        <a class="btn" href="#citation">BibTeX</a>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-val">42–240&times;</div>
+          <div class="kpi-lbl">Faster 3D Conditioning</div>
+          <div class="kpi-sub">0.05 s vs. 12.43 s (Easy); 0.22–0.72 s vs. 10.0–30.7 s (Hard)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val">1.36–2.00&times;</div>
+          <div class="kpi-lbl">End-to-End Speedup</div>
+          <div class="kpi-sub">On 4-step LynnReal-Omni (1.45&times; over CodeVideoModel)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val">2.7&times; IoU</div>
+          <div class="kpi-lbl">3D Physics Control</div>
+          <div class="kpi-sub">Over native on 8-scenario Physion; +19.6% MoveBench IoU</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val">+14.3%</div>
+          <div class="kpi-lbl">DINO-Sim Proxy Fidelity</div>
+          <div class="kpi-sub">Sustained across 5 s, 10 s, and 15 s with Frozen DiT</div>
+        </div>
+      </div>
+
+      <div class="fig-card">
+        <img src="assets/arch_overview.png" alt="PROFIT architecture overview comparing proxy-based vs. proxy-free code-to-video generation" data-zoom />
+        <div class="fig-cap">
+          <strong>Figure 1. Proxy-based vs. Proxy-free Code-to-Video (PROFIT).</strong>
+          Conventional code-to-video pipelines (left) invoke an external 3D rendering engine and video VAE on every edit (10.0–30.7 s conditioning time per clip on NVIDIA B200). PROFIT (right) compiles executable 3D scene code (Blender Python or Three.js) into per-frame geometry, scene numerics, camera pose, and a 3D floor grid, mapping them through an 80.5M-parameter 3D encoder directly into the frozen Ref2V DiT reference latent space in 0.05–0.72 s (a 42–240&times; conditioning speedup).
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="abstract">
+      <div class="container">
+        <h2>Abstract</h2>
+        <div class="abstract-box">
+          Executable 3D scene programs (e.g., Blender Python, Three.js) offer an exact, editable interface for directing object trajectories, 3D occlusions, camera motion, and multi-shot cuts in video generation. Existing code-to-video diffusion pipelines rely on an external <em>proxy-rendering bottleneck</em>: a 3D engine rasterizes a white-model proxy video, which a video VAE encodes into reference tokens. This approach is slow and introduces a domain gap between synthetic proxies and photorealistic video. We introduce <strong>PROFIT</strong>, a proxy-free code-to-video framework that eliminates external 3D rendering and reference VAE encoding at inference while keeping the video DiT frozen. Our method compiles executable 3D scene code into per-frame geometry, scene numerics, and a 3D floor grid, which a 3D encoder maps directly into the backbone's reference latent space. End-to-end fine-tuning on real videos further improves motion alignment, enabling pure-code conditioning to match or surpass rendered 3D proxies without updating the DiT. At inference, PROFIT accelerates conditioning by 42–240&times; over textureless 3D proxies, translating to 1.36–1.45&times; end-to-end speedup on a 4-step backbone (up to 2.00&times; when paired with early-step injection) while also serving as a drop-in proxy-free frontend for early-step conditioning frameworks. Across two video diffusion backbones, PROFIT consistently outperforms native generation across compositional, 3D physics, trajectory, and multi-duration production video benchmarks, including up to 2.7&times; higher 3D bounding-box overlap on Physion and +14.3% DINO-Sim fidelity to 3D proxies, while matching or surpassing rendered 3D proxies in visual quality.
+        </div>
+      </div>
+    </section>
+
+    <section id="method">
+      <div class="container">
+        <h2>Method Overview</h2>
+        <p>
+          Rather than feeding raw 3D code into a text encoder or invoking an external graphics engine at inference, PROFIT decomposes proxy-free conditioning into deterministic spatiotemporal compilation, pose-modulated 3D encoding, and two-stage training with frozen DiT weights.
+        </p>
+        <div class="grid-3">
+          <div class="card">
+            <span class="step-badge">1 · 3D Scene Compiler</span>
+            <h3>Spatiotemporal Grounding</h3>
+            <p>
+              Parses executable Blender Python (<code>import bpy</code>) and Three.js scripts on CPU without a renderer into three aligned streams on the latent grid: 3D geometry (projected bounds, depth, velocity, masks, camera extrinsics), explicit scene numerics (lighting, fog, static props, shot cuts), and a world-anchored 3D perspective floor grid providing texture-free camera parallax.
+            </p>
+          </div>
+          <div class="card">
+            <span class="step-badge">2 · 3D U-Net Encoder</span>
+            <h3>Pose-Modulated Latent Mapping</h3>
+            <p>
+              Per-voxel entity archetype embeddings are modulated by 6-DoF camera pose via FiLM and fused with the compiled streams. An 80.5M-parameter 3D U-Net with duration-agnostic 3D bottleneck attention maps the compiled scene directly into the frozen Ref2V backbone's reference latent space.
+            </p>
+          </div>
+          <div class="card">
+            <span class="step-badge">3 · Two-Stage Training</span>
+            <h3>Distillation + Real-Video E2E FT</h3>
+            <p>
+              Stage 1 distills the 3D encoder against frozen VAE latents of textureless neutral-gray 3D proxies over a floor grid. Stage 2 fine-tunes the encoder end-to-end on real videos through the frozen DiT with L2 latent regularization, surpassing the rendered proxy ceiling without modifying backbone weights.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="results">
+      <div class="container">
+        <h2>Quantitative Evaluation</h2>
+        <p>
+          We evaluate PROFIT on two Ref2V backbones (<strong>MiniMax-H3</strong> and <strong>LynnReal-Omni</strong>) across two scene complexity tiers: Easy Tier (438 public benchmark cases using executable Blender Python <code>import bpy</code> scripts) and Hard Tier (asset-based production Blender and Three.js multi-shot videos: 108 clips in a balanced 2:1:1 mix of 54&times;5 s, 27&times;10 s, and 27&times;15 s on MiniMax-H3; 54 verified 5 s clips on LynnReal-Omni). <em>Time (s)</em> reports mean per-clip end-to-end generation latency followed by 3D conditioning latency in parentheses on NVIDIA B200.
+        </p>
+
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" data-tab="easy" role="tab">Table 2 · Easy Tier (Public Benchmarks)</button>
+          <button class="tab-btn" data-tab="hard" role="tab">Table 3 · Hard Tier (Blender / Three.js)</button>
+        </div>
+
+        <div class="legend-note">
+          <span class="swatch" style="background: rgba(59, 107, 246, 0.24);"></span>Higher-is-better (&uarr;) columns: darker blue indicates higher performance.
+          &nbsp;&nbsp;
+          <span class="swatch" style="background: rgba(220, 38, 38, 0.24);"></span>Lower-is-better (&darr;) columns: darker red indicates higher latency or error.
+        </div>
+
+        <!-- TABLE 2: EASY TIER -->
+        <div id="tab-easy" class="tab-panel active">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th rowspan="2" class="left">Backbone</th>
+                  <th rowspan="2" class="left">Method</th>
+                  <th rowspan="2">Time &darr; (s)</th>
+                  <th colspan="3">T2V-CompBench</th>
+                  <th colspan="2">Physion</th>
+                  <th colspan="2">MoveBench</th>
+                  <th colspan="3">VBench</th>
+                </tr>
+                <tr>
+                  <th class="sub-h">Spat &uarr;</th>
+                  <th class="sub-h">Mot &uarr;</th>
+                  <th class="sub-h">CB01 &uarr;</th>
+                  <th class="sub-h">IoU &uarr;</th>
+                  <th class="sub-h">Acc &uarr;</th>
+                  <th class="sub-h">EPE &darr;</th>
+                  <th class="sub-h">IoU &uarr;</th>
+                  <th class="sub-h">ImgQ &uarr;</th>
+                  <th class="sub-h">AesQ &uarr;</th>
+                  <th class="sub-h">MotS &uarr;</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-easy"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TABLE 3: HARD TIER -->
+        <div id="tab-hard" class="tab-panel">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th rowspan="2" class="left">Backbone</th>
+                  <th rowspan="2" class="left">Method</th>
+                  <th rowspan="2">Time &darr; (s)</th>
+                  <th colspan="4">vs. Real GT Video (RAFT)</th>
+                  <th colspan="2">vs. 3D Proxy</th>
+                  <th colspan="3">VBench</th>
+                </tr>
+                <tr>
+                  <th class="sub-h">Flow EPE &darr;</th>
+                  <th class="sub-h">Flow Cos &uarr;</th>
+                  <th class="sub-h">Cam. Cos &uarr;</th>
+                  <th class="sub-h">Struct. Corr &uarr;</th>
+                  <th class="sub-h">CLIP Sim &uarr;</th>
+                  <th class="sub-h">DINO Sim &uarr;</th>
+                  <th class="sub-h">ImgQ &uarr;</th>
+                  <th class="sub-h">AesQ &uarr;</th>
+                  <th class="sub-h">MotS &uarr;</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-hard"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="fig-card" style="margin-top: 26px;">
+          <img src="assets/duration_scaling.png" alt="Scaling of proxy-free conditioning across 5s, 10s, and 15s multi-shot Hard-Tier scenes" data-zoom />
+          <div class="fig-cap">
+            <strong>Figure 2. Duration Scaling on Multi-Shot Hard-Tier Scenes (MiniMax-H3, n = 27 matched scenes).</strong>
+            (a) Across 5 s, 10 s, and 15 s horizons, PROFIT sustains high DINO similarity to rendered 3D proxies (0.796–0.834), maintaining a +12.1% to +16.2% margin over native generation. (b) Rendered proxy conditioning latency scales linearly with duration (10.0 s &rarr; 21.1 s &rarr; 30.7 s on B200, with the frozen video VAE accounting for 85–87% of the cost), whereas PROFIT stays sub-second (0.22 s &rarr; 0.49 s &rarr; 0.72 s, a 42.4–45.0&times; speedup).
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="ablations">
+      <div class="container">
+        <h2>Ablation Studies</h2>
+        <p>
+          Controlled ablations on the Hard-Tier LynnReal-Omni split isolate the contribution of each compiled input stream, latent regularization during real-video fine-tuning, and core pipeline design choices.
+        </p>
+        <div class="abl-grid">
+          <div class="abl-card">
+            <h3>Table 4 · Compiled Input Streams</h3>
+            <div class="table-wrap" style="margin-bottom:0;">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="left">Streams</th>
+                    <th>Cos &uarr;</th>
+                    <th>&Delta;<sub>t</sub>Cos &uarr;</th>
+                    <th>EPE &darr;</th>
+                    <th>Flow &uarr;</th>
+                    <th>Cam &uarr;</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td class="left">Geometry</td><td>0.9243</td><td>0.6348</td><td>19.07</td><td>0.1320</td><td><strong>0.1881</strong></td></tr>
+                  <tr><td class="left">+ Numerics</td><td>0.9359</td><td>0.6563</td><td>19.15</td><td>0.1422</td><td>0.1649</td></tr>
+                  <tr class="ours-row"><td class="left method-cell">+ Floor Grid (Full)</td><td><strong>0.9531</strong></td><td><strong>0.6926</strong></td><td><strong>17.53</strong></td><td><strong>0.1578</strong></td><td>0.1739</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="abl-note">
+              Adding the world-anchored 3D floor grid restores texture-free background parallax, cutting flow EPE by 1.62 px and lifting dense flow cosine by 11% relative.
+            </div>
+          </div>
+
+          <div class="abl-card">
+            <h3>Table 5 · Latent Regularization</h3>
+            <div class="table-wrap" style="margin-bottom:0;">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="left">Fine-Tuning Setup</th>
+                    <th>EPE &darr;</th>
+                    <th>Flow &uarr;</th>
+                    <th>Cam &uarr;</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td class="left">Distillation only</td><td><strong>17.53</strong></td><td>0.1578</td><td>0.1739</td></tr>
+                  <tr><td class="left">Without reg. (&lambda;=0)</td><td>18.22</td><td><strong>0.1787</strong></td><td>0.1738</td></tr>
+                  <tr class="ours-row"><td class="left method-cell">With reg. (&lambda;=0.025)</td><td>17.68</td><td>0.1746</td><td><strong>0.1845</strong></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="abl-note">
+              Latent regularization anchors predictions to the pretrained reference manifold during frozen-DiT fine-tuning, recovering 0.54 px in EPE while improving camera alignment.
+            </div>
+          </div>
+
+          <div class="abl-card">
+            <h3>Table 6 · Core Pipeline Choices</h3>
+            <div class="table-wrap" style="margin-bottom:0;">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="left">Variant</th>
+                    <th>EPE &darr;</th>
+                    <th>Flow &uarr;</th>
+                    <th>Cam &uarr;</th>
+                    <th>AesQ &uarr;</th>
+                    <th>DINO &uarr;</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td class="left">Shaded 3D Proxy</td><td>18.51</td><td><strong>0.2162</strong></td><td><strong>0.2448</strong></td><td>0.492</td><td>0.515</td></tr>
+                  <tr><td class="left">w/o Code Compiler</td><td>20.31</td><td>0.1298</td><td>0.1176</td><td>0.543</td><td>0.754</td></tr>
+                  <tr><td class="left">Stage 2 Only</td><td>21.25</td><td>0.1480</td><td>0.1337</td><td>0.553</td><td>0.705</td></tr>
+                  <tr class="ours-row"><td class="left method-cell">PROFIT (Full)</td><td><strong>17.68</strong></td><td>0.1746</td><td>0.1845</td><td><strong>0.554</strong></td><td><strong>0.801</strong></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="abl-note">
+              Shaded proxies trigger CG copy-through that collapses aesthetics (-0.062) and DINO (-0.286); removing the code compiler or Stage-1 distillation severely degrades motion alignment.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="qualitative">
+      <div class="container">
+        <h2>Qualitative Analysis</h2>
+        <p>
+          Densely sampled frame strips at matching timestamps compare ground-truth real videos, native generation, rendered 3D proxy conditioning, and proxy-free PROFIT on multi-shot Hard-Tier scenes (MiniMax-H3). Click the figure to inspect at full resolution.
+        </p>
+        <div class="fig-card">
+          <img src="assets/qualitative_showcase.jpg" alt="Qualitative multi-shot comparisons on 15s Three.js and 10s Blender scenes" data-zoom />
+          <div class="fig-cap">
+            <strong>Figure 3. Qualitative Comparisons on Multi-Shot Hard-Tier Scenes (MiniMax-H3).</strong>
+            (a) On a 15 s Three.js beach studio sequence spanning five shots, native generation misses the early yellow ice-bucket cut and omits the pouring bottle in the final shot, whereas proxy-free PROFIT executes every coded shot transition and foreground prop in close agreement with rendered 3D proxies at 42&times; lower conditioning latency (0.72 s vs. 30.7 s).
+            (b) On a 10 s Blender soundstage sequence spanning four shots, native generation leaves the opening set empty, delays the solo actor cut, and misses the dual-monitor cut, while PROFIT aligns faithfully with both ground-truth and 3D proxy staging across every shot transition without rendering a proxy video.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="citation">
+      <div class="container">
+        <h2>BibTeX</h2>
+        <div class="cite-wrap">
+          <button class="copy-btn" id="copy-bib">Copy</button>
+<pre id="bib-text" style="margin:0;">@article{huang2026profit,
+  title   = {PROFIT: Proxy-Free Code-to-Video Generation},
+  author  = {Huang, Yanwei and others},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      PROFIT Project Page · Hosted under <a href="https://yhuang.top/">yhuang.top</a>
+    </div>
+  </footer>
+
+  <div class="modal" id="lightbox" aria-hidden="true">
+    <img id="lightbox-img" src="" alt="Expanded paper figure" />
+  </div>
+
+  <script>
+    // Paper-exact heatmap shading logic (per-backbone min-max: blue for higher-is-better, red for lower-is-better)
+    function cellBg(val, min, max, isHi) {
+      if (val === null) return "";
+      const t = max <= min + 1e-12 ? 0.5 : (val - min) / (max - min);
+      const pct = 0.03 + Math.max(0, Math.min(1, t)) * 0.21;
+      return isHi
+        ? `rgba(59, 107, 246, ${pct.toFixed(3)})`
+        : `rgba(220, 38, 38, ${pct.toFixed(3)})`;
+    }
+
+    function renderGroupedTable(tbodyId, groups, specs) {
+      const tbody = document.getElementById(tbodyId);
+      groups.forEach((grp, gi) => {
+        const mins = [], maxs = [], bests = [];
+        specs.forEach((sp, ci) => {
+          const nums = grp.rows.map(r => {
+            const v = r.vals[ci];
+            return (sp.time && Array.isArray(v)) ? v[0] : v;
+          }).filter(v => v !== null);
+          const mn = Math.min(...nums), mx = Math.max(...nums);
+          mins.push(mn); maxs.push(mx);
+          bests.push(sp.bold ? (sp.hi ? mx : mn) : null);
+        });
+        grp.rows.forEach((row, ri) => {
+          const tr = document.createElement("tr");
+          if (gi > 0 && ri === 0) tr.classList.add("group-sep");
+          if (row.ours) tr.classList.add("ours-row");
+          if (ri === 0) {
+            const tdBb = document.createElement("td");
+            tdBb.rowSpan = grp.rows.length;
+            tdBb.className = "left";
+            tdBb.style.fontWeight = "700";
+            tdBb.style.verticalAlign = "middle";
+            tdBb.innerHTML = grp.backbone;
+            tr.appendChild(tdBb);
+          }
+          const tdM = document.createElement("td");
+          tdM.className = "left method-cell";
+          if (row.indent) tdM.style.paddingLeft = "22px";
+          tdM.textContent = row.name;
+          tr.appendChild(tdM);
+
+          row.vals.forEach((v, ci) => {
+            const sp = specs[ci];
+            const td = document.createElement("td");
+            if (v === null) {
+              td.textContent = "--";
+            } else if (sp.time && Array.isArray(v)) {
+              const [e2e, cond] = v;
+              td.style.backgroundColor = cellBg(e2e, mins[ci], maxs[ci], false);
+              td.textContent = cond === null ? `${e2e.toFixed(1)} (--)` : `${e2e.toFixed(1)} (${cond.toFixed(2)})`;
+            } else {
+              td.style.backgroundColor = cellBg(v, mins[ci], maxs[ci], sp.hi);
+              const txt = v.toFixed(sp.dec);
+              if (bests[ci] !== null && Math.abs(v - bests[ci]) < 1e-9) {
+                td.innerHTML = `<strong>${txt}</strong>`;
+              } else {
+                td.textContent = txt;
+              }
+            }
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+      });
+    }
+
+    const easySpecs = [
+      { hi: false, time: true,  dec: 1, bold: false },
+      { hi: true,  time: false, dec: 3, bold: true  },
+      { hi: true,  time: false, dec: 3, bold: true  },
+      { hi: true,  time: false, dec: 3, bold: true  },
+      { hi: true,  time: false, dec: 3, bold: true  },
+      { hi: true,  time: false, dec: 3, bold: true  },
+      { hi: false, time: false, dec: 2, bold: true  },
+      { hi: true,  time: false, dec: 3, bold: true  },
+      { hi: true,  time: false, dec: 3, bold: true  },
+      { hi: true,  time: false, dec: 3, bold: true  },
+      { hi: true,  time: false, dec: 3, bold: true  },
+    ];
+    const easyGroups = [
+      {
+        backbone: "MiniMax-H3",
+        rows: [
+          { name: "Native",         vals: [[105.0, null],  0.639, 0.451, 0.635, 0.076, 0.613, 3.77, 0.418, 0.686, 0.594, 0.990] },
+          { name: "PE + Code",      vals: [[105.0, 0.03],  0.659, 0.441, 0.664, 0.071, 0.819, 3.85, 0.409, 0.682, 0.613, 0.990] },
+          { name: "CodeVideoModel", vals: [[173.8, 12.43], 0.664, 0.584, 0.710, 0.197, 0.756, 3.85, 0.528, 0.675, 0.615, 0.991] },
+          { name: "3D Proxy",       vals: [[334.1, 12.43], 0.657, 0.556, 0.692, 0.163, 0.788, 3.55, 0.505, 0.672, 0.615, 0.992] },
+          { name: "PROFIT Distill", vals: [[321.8, 0.05],  0.645, 0.567, 0.695, 0.196, 0.638, 3.92, 0.532, 0.681, 0.616, 0.991], ours: true },
+          { name: "PROFIT E2E FT",  vals: [[321.8, 0.05],  0.667, 0.538, 0.691, 0.184, 0.600, 3.95, 0.518, 0.675, 0.617, 0.991], ours: true },
+        ],
+      },
+      {
+        backbone: "LynnReal-Omni",
+        rows: [
+          { name: "Native",         vals: [[14.6, null],  0.651, 0.421, 0.633, 0.100, 0.625, 4.56, 0.407, 0.735, 0.609, 0.984] },
+          { name: "PE + Code",      vals: [[15.5, 0.03],  0.625, 0.430, 0.650, 0.144, 0.706, 4.66, 0.399, 0.740, 0.609, 0.981] },
+          { name: "CodeVideoModel", vals: [[34.1, 12.43], 0.680, 0.551, 0.697, 0.328, 0.800, 3.75, 0.577, 0.741, 0.609, 0.985] },
+          { name: "3D Proxy",       vals: [[46.1, 12.43], 0.692, 0.579, 0.712, 0.276, 0.781, 3.71, 0.601, 0.737, 0.611, 0.986] },
+          { name: "PROFIT Distill", vals: [[33.8, 0.05],  0.673, 0.543, 0.686, 0.266, 0.619, 3.66, 0.597, 0.734, 0.615, 0.987], ours: true },
+          { name: "PROFIT E2E FT",  vals: [[33.8, 0.05],  0.674, 0.532, 0.686, 0.274, 0.638, 3.65, 0.603, 0.736, 0.611, 0.987], ours: true },
+        ],
+      },
+    ];
+
+    const hardSpecs = [
+      { hi: false, time: true,  dec: 1, bold: false },
+      { hi: false, time: false, dec: 2, bold: true  },
+      { hi: true,  time: false, dec: 4, bold: true  },
+      { hi: true,  time: false, dec: 4, bold: true  },
+      { hi: true,  time: false, dec: 4, bold: true  },
+      { hi: true,  time: false, dec: 3, bold: true  },
+      { hi: true,  time: false, dec: 3, bold: true  },
+      { hi: true,  time: false, dec: 3, bold: true  },
+      { hi: true,  time: false, dec: 3, bold: true  },
+      { hi: true,  time: false, dec: 3, bold: true  },
+    ];
+    const hardGroups = [
+      {
+        backbone: "MiniMax-H3<br><span style='font-weight:500;font-size:0.75rem;color:#64748b'>(108 clips, 2:1:1)</span>",
+        rows: [
+          { name: "Native",         vals: [[334.7, null],   27.81, 0.1085, 0.1145, 0.0526, 0.833, 0.671, 0.675, 0.538, 0.988] },
+          { name: "PE + Code",      vals: [[335.1, 0.38],   27.03, 0.0876, 0.1145, 0.0588, 0.810, 0.647, 0.689, 0.544, 0.988] },
+          { name: "3D Proxy",       vals: [[1104.0, 17.95], 26.48, 0.1430, 0.1407, 0.0661, null,  null,  0.669, 0.556, 0.989] },
+          { name: "PROFIT Distill", vals: [[1086.4, 0.42],  26.89, 0.1285, 0.1618, 0.0606, 0.907, 0.810, 0.667, 0.551, 0.989], ours: true },
+          { name: "PROFIT E2E FT",  vals: [[1086.4, 0.42],  26.89, 0.1278, 0.1728, 0.0626, 0.907, 0.809, 0.670, 0.555, 0.989], ours: true },
+          { name: "CodeVideoModel", vals: [[548.0, 17.95],  25.02, 0.1440, 0.1587, 0.0568, 0.887, 0.766, 0.671, 0.556, 0.990] },
+          { name: "+ PROFIT",       vals: [[530.5, 0.42],   25.36, 0.1387, 0.1609, 0.0530, 0.867, 0.722, 0.672, 0.560, 0.990], ours: true, indent: true },
+        ],
+      },
+      {
+        backbone: "LynnReal-Omni<br><span style='font-weight:500;font-size:0.75rem;color:#64748b'>(54 clips, 5 s)</span>",
+        rows: [
+          { name: "Native",         vals: [[14.6, null],  23.17, 0.1168, 0.1310, 0.0641, 0.812, 0.659, 0.714, 0.546, 0.979] },
+          { name: "PE + Code",      vals: [[15.6, 0.20],  22.79, 0.0873, 0.1268, 0.0533, 0.785, 0.642, 0.731, 0.531, 0.980] },
+          { name: "3D Proxy",       vals: [[43.7, 10.04], 18.21, 0.1740, 0.1951, 0.0686, null,  null,  0.734, 0.538, 0.980] },
+          { name: "PROFIT Distill", vals: [[33.9, 0.22],  17.53, 0.1578, 0.1739, 0.0700, 0.887, 0.802, 0.729, 0.550, 0.979], ours: true },
+          { name: "PROFIT E2E FT",  vals: [[33.9, 0.22],  17.68, 0.1746, 0.1845, 0.0665, 0.886, 0.801, 0.732, 0.554, 0.979], ours: true },
+          { name: "CodeVideoModel", vals: [[31.7, 10.04], 17.29, 0.1783, 0.2053, 0.0699, 0.926, 0.894, 0.735, 0.544, 0.979] },
+          { name: "+ PROFIT",       vals: [[21.8, 0.22],  17.76, 0.1686, 0.2050, 0.0653, 0.884, 0.799, 0.731, 0.547, 0.977], ours: true, indent: true },
+        ],
+      },
+    ];
+
+    renderGroupedTable("tbody-easy", easyGroups, easySpecs);
+    renderGroupedTable("tbody-hard", hardGroups, hardSpecs);
+
+    // Tab switching
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Click-to-zoom lightbox
+    const modal = document.getElementById("lightbox");
+    const modalImg = document.getElementById("lightbox-img");
+    document.querySelectorAll("img[data-zoom]").forEach(img => {
+      img.addEventListener("click", () => {
+        modalImg.src = img.src;
+        modal.classList.add("open");
+      });
+    });
+    modal.addEventListener("click", () => modal.classList.remove("open"));
+    document.addEventListener("keydown", e => { if (e.key === "Escape") modal.classList.remove("open"); });
+
+    // Copy BibTeX
+    document.getElementById("copy-bib").addEventListener("click", async () => {
+      const btn = document.getElementById("copy-bib");
+      await navigator.clipboard.writeText(document.getElementById("bib-text").textContent);
+      btn.textContent = "Copied!";
+      setTimeout(() => { btn.textContent = "Copy"; }, 1800);
+    });
+  </script>
+</body>
+</html>
