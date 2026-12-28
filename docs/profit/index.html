@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Compile, Don't Render: Direct Code-to-Video Generation Without Proxies</title>
+  <title>Compile, Don't Render: Direct Code-to-Video Generation Without 3D Proxy</title>
   <meta name="description" content="PROFIT eliminates external 3D rendering and reference VAE encoding at inference for controllable code-to-video generation, cutting conditioning latency by 42-240x while keeping the video DiT frozen." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -488,7 +488,7 @@
   <header class="hero">
     <div class="container">
       <div class="eyebrow">Preprint 2026 · Code-to-Video Generation</div>
-      <h1><span class="title-accent">Compile, Don't Render</span>: Direct Code-to-Video Generation Without Proxies</h1>
+      <h1><span class="title-accent">Compile, Don't Render</span>: Direct Code-to-Video Generation Without 3D Proxy</h1>
       <p class="subtitle">
         Compiling executable 3D scene programs directly into frozen reference-to-video diffusion latents without external 3D rendering or video VAE encoding.
       </p>
@@ -518,12 +518,12 @@
         <div class="kpi-card">
           <div class="kpi-val">3.2&times; IoU</div>
           <div class="kpi-lbl">3D Physics Control</div>
-          <div class="kpi-sub">Over native on 8-scenario Physion; +19.6% MoveBench IoU</div>
+          <div class="kpi-sub">Over native on 8-scenario Physion; +0.196 MoveBench IoU</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-val">+17.4%</div>
+          <div class="kpi-val">+0.174</div>
           <div class="kpi-lbl">DINO-Sim Proxy Fidelity</div>
-          <div class="kpi-sub">Up to +21.3% across 5 s, 10 s, and 15 s with Frozen DiT</div>
+          <div class="kpi-sub">Up to +0.186 across 5 s, 10 s, and 15 s with Frozen DiT</div>
         </div>
       </div>
 
@@ -542,7 +542,7 @@
       <div class="container">
         <h2>Abstract</h2>
         <div class="abstract-box">
-          Executable 3D scene programs (e.g., Blender, Three.js) provide an exact, editable way to control object trajectories, 3D occlusions, camera motion, and multi-shot cuts in video generation. Existing code-to-video pipelines rely on a slow proxy-rendering step: a 3D engine renders a textureless proxy video, which a video VAE encodes into reference tokens. This adds heavy rendering overhead and creates a gap between synthetic proxies and real video. We introduce <strong>PROFIT</strong>, a proxy-free code-to-video framework that removes external 3D rendering and reference VAE encoding at inference while keeping the video DiT frozen. Instead of rendering pixels, PROFIT compiles 3D scene code into per-frame geometry, scene attributes, and a 3D floor grid, and maps them with a 3D encoder directly into the backbone's reference latent space. End-to-end fine-tuning on real videos further improves motion alignment, allowing pure-code conditioning to match or surpass rendered 3D proxies without updating the DiT. At inference, PROFIT speeds up conditioning by 42–240&times; over textureless 3D proxies and end-to-end generation by 1.11–1.57&times; (up to 1.96–2.12&times; when paired with early-step injection). Across two video backbones, PROFIT consistently outperforms native generation across compositional, 3D physics, trajectory, and multi-shot video benchmarks, including up to 3.2&times; higher 3D bounding-box overlap on Physion and +17.4% DINO similarity to 3D proxies, while matching or surpassing rendered 3D proxies in motion alignment and visual quality.
+          Executable 3D scene programs (e.g., Blender, Three.js) provide an exact, editable way to control object trajectories, 3D occlusions, camera motion, and multi-shot cuts in video generation. Existing code-to-video pipelines rely on a slow proxy-rendering step: a 3D engine renders a textureless proxy video, which a video VAE encodes into reference tokens. This adds heavy rendering overhead and creates a gap between synthetic proxies and real video. We introduce <strong>PROFIT</strong>, a proxy-free code-to-video framework that removes external 3D rendering and reference VAE encoding at inference while keeping the video DiT frozen. Instead of rendering pixels, PROFIT compiles 3D scene code into per-frame geometry, scene attributes, and a 3D floor grid, and maps them with a 3D encoder directly into the backbone's reference latent space. End-to-end fine-tuning on real videos further adapts predicted latents to the frozen DiT, sharpening endpoint accuracy, structural alignment, and visual aesthetics without updating the DiT. At inference, PROFIT speeds up conditioning by 42–240&times; over textureless 3D proxies and end-to-end generation by 1.11–1.57&times; (up to 1.96–2.12&times; when paired with early-step injection). Across two video backbones, PROFIT consistently outperforms native generation across compositional, 3D physics, trajectory, and multi-shot video benchmarks, including up to 3.2&times; higher 3D bounding-box overlap on Physion and +0.174 DINO similarity to 3D proxies, while matching or surpassing rendered 3D proxies in motion alignment and visual quality.
         </div>
       </div>
     </section>
@@ -667,7 +667,7 @@
           <img src="assets/duration_scaling.png" alt="Scaling of proxy-free conditioning across 5s, 10s, and 15s multi-shot Hard-Tier scenes" data-zoom />
           <div class="fig-cap">
             <strong>Figure 2. Duration Scaling on Multi-Shot Hard-Tier Scenes (MiniMax-H3 Turbo).</strong>
-            (a) Across 5 s, 10 s, and 15 s horizons, PROFIT sustains high DINO similarity to rendered 3D proxies (0.756–0.822), maintaining a +16.1% to +21.3% margin over native generation. (b) Rendered proxy conditioning latency scales linearly with duration (10.0 s &rarr; 21.1 s &rarr; 30.7 s, with the frozen video VAE accounting for 85–87% of the cost), whereas PROFIT stays sub-second (0.22 s &rarr; 0.49 s &rarr; 0.72 s, a 42.4–45.0&times; speedup).
+            (a) Across 5 s, 10 s, and 15 s horizons, PROFIT sustains high DINO similarity to rendered 3D proxies (0.756–0.822), maintaining a +0.161 to +0.186 gain over native generation. (b) Rendered proxy conditioning latency scales linearly with duration (10.0 s &rarr; 21.1 s &rarr; 30.7 s, with the frozen video VAE accounting for 85–87% of the cost), whereas PROFIT stays sub-second (0.22 s &rarr; 0.49 s &rarr; 0.72 s, a 42.4–45.0&times; speedup).
           </div>
         </div>
       </div>
@@ -783,7 +783,7 @@
         <div class="cite-wrap">
           <button class="copy-btn" id="copy-bib">Copy</button>
 <pre id="bib-text" style="margin:0;">@article{huang2026profit,
-  title   = {Compile, Don't Render: Direct Code-to-Video Generation Without Proxies},
+  title   = {Compile, Don't Render: Direct Code-to-Video Generation Without 3D Proxy},
   author  = {Huang, Yanwei and others},
   journal = {arXiv preprint},
   year    = {2026}
