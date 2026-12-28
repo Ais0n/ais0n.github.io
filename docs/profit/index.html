@@ -583,7 +583,7 @@
       <div class="container">
         <h2>Quantitative Evaluation</h2>
         <p>
-          We evaluate PROFIT on two Ref2V backbones (<strong>MiniMax-H3 Turbo</strong> and <strong>LynnReal-Omni</strong>) across two scene complexity tiers: Easy Tier (public benchmarks using Blender scripts) and Hard Tier (asset-based Blender and Three.js multi-shot videos across 5 s, 10 s, and 15 s). <em>Time (s)</em> reports mean per-clip end-to-end generation latency followed by 3D conditioning latency in parentheses on a single GPU.
+          We evaluate PROFIT on two Ref2V backbones (<strong>MiniMax-H3 Turbo</strong> and <strong>LynnReal-Omni</strong>) across two scene complexity tiers: Easy Tier (public benchmarks using Blender scripts) and Hard Tier (asset-based Blender and Three.js multi-shot videos across 5 s, 10 s, and 15 s). <em>Time (s)</em> reports mean per-clip end-to-end generation latency (<em>E2E</em>) and 3D conditioning latency (<em>Cond.</em>) on a single GPU.
         </p>
 
         <div class="tabs" role="tablist">
@@ -605,13 +605,15 @@
                 <tr>
                   <th rowspan="2" class="left">Backbone</th>
                   <th rowspan="2" class="left">Method</th>
-                  <th rowspan="2">Time &darr; (s)</th>
+                  <th colspan="2">Time &darr; (s)</th>
                   <th colspan="3">T2V-CompBench</th>
                   <th colspan="2">Physion</th>
                   <th colspan="2">MoveBench</th>
                   <th colspan="3">VBench</th>
                 </tr>
                 <tr>
+                  <th class="sub-h">E2E</th>
+                  <th class="sub-h">Cond.</th>
                   <th class="sub-h">Spat &uarr;</th>
                   <th class="sub-h">Mot &uarr;</th>
                   <th class="sub-h">CB01 &uarr;</th>
@@ -637,12 +639,14 @@
                 <tr>
                   <th rowspan="2" class="left">Backbone</th>
                   <th rowspan="2" class="left">Method</th>
-                  <th rowspan="2">Time &darr; (s)</th>
+                  <th colspan="2">Time &darr; (s)</th>
                   <th colspan="4">vs. Real GT Video (RAFT)</th>
                   <th colspan="2">vs. 3D Proxy</th>
                   <th colspan="3">VBench</th>
                 </tr>
                 <tr>
+                  <th class="sub-h">E2E</th>
+                  <th class="sub-h">Cond.</th>
                   <th class="sub-h">Flow EPE &darr;</th>
                   <th class="sub-h">Flow Cos &uarr;</th>
                   <th class="sub-h">Cam. Cos &uarr;</th>
@@ -868,7 +872,8 @@
     }
 
     const easySpecs = [
-      { hi: false, time: true,  dec: 1, bold: false },
+      { hi: false, time: false, dec: 1, bold: false },
+      { hi: false, time: false, dec: 2, bold: false },
       { hi: true,  time: false, dec: 3, bold: false },
       { hi: true,  time: false, dec: 3, bold: false },
       { hi: true,  time: false, dec: 3, bold: false },
@@ -884,31 +889,32 @@
       {
         backbone: "MiniMax-H3 Turbo",
         rows: [
-          { name: "Native",         vals: [[24.0, null],  0.642, 0.458, 0.648, 0.064, 0.838, 4.49, 0.410, 0.583, 0.618, 0.993] },
-          { name: "PE + Code",      vals: [[24.0, 0.03],  0.642, 0.492, 0.674, 0.068, 0.600, 4.55, 0.408, 0.616, 0.624, 0.992] },
-          { name: "3D Proxy",       vals: [[64.4, 12.43], 0.681, 0.576, 0.691, 0.177, 0.525, 3.44, 0.547, 0.666, 0.616, 0.992] },
-          { name: "PROFIT Distill", vals: [[52.1, 0.05],  0.687, 0.574, 0.698, 0.207, 0.631, 3.51, 0.548, 0.665, 0.616, 0.992], ours: true },
-          { name: "PROFIT E2E FT",  vals: [[52.1, 0.05],  0.691, 0.557, 0.689, 0.190, 0.631, 3.53, 0.537, 0.666, 0.617, 0.992], ours: true },
-          { name: "CodeVideoModel", vals: [[45.2, 12.43], 0.674, 0.551, 0.702, 0.162, 0.525, 3.52, 0.532, 0.668, 0.615, 0.992] },
-          { name: "+ PROFIT",       vals: [[32.8, 0.05],  0.694, 0.554, 0.699, 0.181, 0.669, 3.59, 0.541, 0.665, 0.615, 0.992], ours: true, indent: true },
+          { name: "Native",         vals: [24.0, null,  0.642, 0.458, 0.648, 0.064, 0.838, 4.49, 0.410, 0.583, 0.618, 0.993] },
+          { name: "PE + Code",      vals: [24.0, 0.03,  0.642, 0.492, 0.674, 0.068, 0.600, 4.55, 0.408, 0.616, 0.624, 0.992] },
+          { name: "3D Proxy",       vals: [64.4, 12.43, 0.681, 0.576, 0.691, 0.177, 0.525, 3.44, 0.547, 0.666, 0.616, 0.992] },
+          { name: "PROFIT Distill", vals: [52.1, 0.05,  0.687, 0.574, 0.698, 0.207, 0.631, 3.51, 0.548, 0.665, 0.616, 0.992], ours: true },
+          { name: "PROFIT E2E FT",  vals: [52.1, 0.05,  0.691, 0.557, 0.689, 0.190, 0.631, 3.53, 0.537, 0.666, 0.617, 0.992], ours: true },
+          { name: "CodeVideoModel", vals: [45.2, 12.43, 0.674, 0.551, 0.702, 0.162, 0.525, 3.52, 0.532, 0.668, 0.615, 0.992] },
+          { name: "+ PROFIT",       vals: [32.8, 0.05,  0.694, 0.554, 0.699, 0.181, 0.669, 3.59, 0.541, 0.665, 0.615, 0.992], ours: true, indent: true },
         ],
       },
       {
         backbone: "LynnReal-Omni",
         rows: [
-          { name: "Native",         vals: [[14.6, null],  0.651, 0.421, 0.633, 0.100, 0.625, 4.56, 0.407, 0.735, 0.609, 0.984] },
-          { name: "PE + Code",      vals: [[15.5, 0.03],  0.625, 0.430, 0.650, 0.144, 0.706, 4.66, 0.399, 0.740, 0.609, 0.981] },
-          { name: "3D Proxy",       vals: [[46.1, 12.43], 0.692, 0.579, 0.712, 0.276, 0.781, 3.71, 0.601, 0.737, 0.611, 0.986] },
-          { name: "PROFIT Distill", vals: [[33.8, 0.05],  0.673, 0.543, 0.686, 0.252, 0.800, 3.66, 0.597, 0.734, 0.615, 0.987], ours: true },
-          { name: "PROFIT E2E FT",  vals: [[33.8, 0.05],  0.674, 0.532, 0.686, 0.259, 0.706, 3.65, 0.603, 0.736, 0.611, 0.987], ours: true },
-          { name: "CodeVideoModel", vals: [[34.1, 12.43], 0.680, 0.551, 0.697, 0.328, 0.800, 3.75, 0.577, 0.741, 0.609, 0.985] },
-          { name: "+ PROFIT",       vals: [[21.7, 0.05],  0.681, 0.565, 0.697, 0.244, 0.731, 3.71, 0.581, 0.735, 0.613, 0.986], ours: true, indent: true },
+          { name: "Native",         vals: [14.6, null,  0.651, 0.421, 0.633, 0.100, 0.625, 4.56, 0.407, 0.735, 0.609, 0.984] },
+          { name: "PE + Code",      vals: [15.5, 0.03,  0.625, 0.430, 0.650, 0.144, 0.706, 4.66, 0.399, 0.740, 0.609, 0.981] },
+          { name: "3D Proxy",       vals: [46.1, 12.43, 0.692, 0.579, 0.712, 0.276, 0.781, 3.71, 0.601, 0.737, 0.611, 0.986] },
+          { name: "PROFIT Distill", vals: [33.8, 0.05,  0.673, 0.543, 0.686, 0.252, 0.800, 3.66, 0.597, 0.734, 0.615, 0.987], ours: true },
+          { name: "PROFIT E2E FT",  vals: [33.8, 0.05,  0.674, 0.532, 0.686, 0.259, 0.706, 3.65, 0.603, 0.736, 0.611, 0.987], ours: true },
+          { name: "CodeVideoModel", vals: [34.1, 12.43, 0.680, 0.551, 0.697, 0.328, 0.800, 3.75, 0.577, 0.741, 0.609, 0.985] },
+          { name: "+ PROFIT",       vals: [21.7, 0.05,  0.681, 0.565, 0.697, 0.244, 0.731, 3.71, 0.581, 0.735, 0.613, 0.986], ours: true, indent: true },
         ],
       },
     ];
 
     const hardSpecs = [
-      { hi: false, time: true,  dec: 1, bold: false },
+      { hi: false, time: false, dec: 1, bold: false },
+      { hi: false, time: false, dec: 2, bold: false },
       { hi: false, time: false, dec: 2, bold: false },
       { hi: true,  time: false, dec: 4, bold: false },
       { hi: true,  time: false, dec: 4, bold: false },
@@ -923,25 +929,25 @@
       {
         backbone: "MiniMax-H3 Turbo",
         rows: [
-          { name: "Native",         vals: [[60.7, null],   33.32, 0.0849, 0.0743, 0.0770, 0.806, 0.611, 0.585, 0.533, 0.988] },
-          { name: "PE + Code",      vals: [[61.1, 0.38],   32.75, 0.1051, 0.1044, 0.0816, 0.799, 0.602, 0.606, 0.538, 0.989] },
-          { name: "3D Proxy",       vals: [[182.4, 17.95], 27.02, 0.1349, 0.0966, 0.0768, null,  null,  0.638, 0.539, 0.990] },
-          { name: "PROFIT Distill", vals: [[164.9, 0.42],  27.46, 0.1329, 0.0977, 0.0722, 0.877, 0.777, 0.647, 0.534, 0.989], ours: true },
-          { name: "PROFIT E2E FT",  vals: [[164.9, 0.42],  27.07, 0.1286, 0.0930, 0.0702, 0.881, 0.784, 0.645, 0.533, 0.989], ours: true },
-          { name: "CodeVideoModel", vals: [[109.6, 17.95], 26.53, 0.1158, 0.0947, 0.0742, 0.918, 0.872, 0.638, 0.536, 0.990] },
-          { name: "+ PROFIT",       vals: [[92.1, 0.42],   27.41, 0.1288, 0.0975, 0.0730, 0.874, 0.768, 0.645, 0.534, 0.989], ours: true, indent: true },
+          { name: "Native",         vals: [60.7,  null,  33.32, 0.0849, 0.0743, 0.0770, 0.806, 0.611, 0.585, 0.533, 0.988] },
+          { name: "PE + Code",      vals: [61.1,  0.38,  32.75, 0.1051, 0.1044, 0.0816, 0.799, 0.602, 0.606, 0.538, 0.989] },
+          { name: "3D Proxy",       vals: [182.4, 17.95, 27.02, 0.1349, 0.0966, 0.0768, null,  null,  0.638, 0.539, 0.990] },
+          { name: "PROFIT Distill", vals: [164.9, 0.42,  27.46, 0.1329, 0.0977, 0.0722, 0.877, 0.777, 0.647, 0.534, 0.989], ours: true },
+          { name: "PROFIT E2E FT",  vals: [164.9, 0.42,  27.07, 0.1286, 0.0930, 0.0702, 0.881, 0.784, 0.645, 0.533, 0.989], ours: true },
+          { name: "CodeVideoModel", vals: [109.6, 17.95, 26.53, 0.1158, 0.0947, 0.0742, 0.918, 0.872, 0.638, 0.536, 0.990] },
+          { name: "+ PROFIT",       vals: [92.1,  0.42,  27.41, 0.1288, 0.0975, 0.0730, 0.874, 0.768, 0.645, 0.534, 0.989], ours: true, indent: true },
         ],
       },
       {
         backbone: "LynnReal-Omni",
         rows: [
-          { name: "Native",         vals: [[58.7, null],   31.77, 0.0868, 0.0944, 0.0632, 0.820, 0.659, 0.708, 0.540, 0.979] },
-          { name: "PE + Code",      vals: [[59.8, 0.38],   32.32, 0.0740, 0.0740, 0.0660, 0.804, 0.649, 0.718, 0.533, 0.979] },
-          { name: "3D Proxy",       vals: [[147.3, 17.95], 28.01, 0.1402, 0.1208, 0.0771, null,  null,  0.721, 0.542, 0.980] },
-          { name: "PROFIT Distill", vals: [[129.8, 0.42],  28.38, 0.1311, 0.1402, 0.0698, 0.894, 0.800, 0.715, 0.545, 0.979], ours: true },
-          { name: "PROFIT E2E FT",  vals: [[129.8, 0.42],  28.48, 0.1291, 0.1276, 0.0754, 0.893, 0.799, 0.715, 0.547, 0.980], ours: true },
-          { name: "CodeVideoModel", vals: [[100.6, 17.95], 28.11, 0.1353, 0.1338, 0.0769, 0.936, 0.902, 0.722, 0.545, 0.979] },
-          { name: "+ PROFIT",       vals: [[83.1, 0.42],   28.26, 0.1188, 0.1518, 0.0690, 0.891, 0.795, 0.717, 0.542, 0.978], ours: true, indent: true },
+          { name: "Native",         vals: [58.7,  null,  31.77, 0.0868, 0.0944, 0.0632, 0.820, 0.659, 0.708, 0.540, 0.979] },
+          { name: "PE + Code",      vals: [59.8,  0.38,  32.32, 0.0740, 0.0740, 0.0660, 0.804, 0.649, 0.718, 0.533, 0.979] },
+          { name: "3D Proxy",       vals: [147.3, 17.95, 28.01, 0.1402, 0.1208, 0.0771, null,  null,  0.721, 0.542, 0.980] },
+          { name: "PROFIT Distill", vals: [129.8, 0.42,  28.38, 0.1311, 0.1402, 0.0698, 0.894, 0.800, 0.715, 0.545, 0.979], ours: true },
+          { name: "PROFIT E2E FT",  vals: [129.8, 0.42,  28.48, 0.1291, 0.1276, 0.0754, 0.893, 0.799, 0.715, 0.547, 0.980], ours: true },
+          { name: "CodeVideoModel", vals: [100.6, 17.95, 28.11, 0.1353, 0.1338, 0.0769, 0.936, 0.902, 0.722, 0.545, 0.979] },
+          { name: "+ PROFIT",       vals: [83.1,  0.42,  28.26, 0.1188, 0.1518, 0.0690, 0.891, 0.795, 0.717, 0.542, 0.978], ours: true, indent: true },
         ],
       },
     ];
